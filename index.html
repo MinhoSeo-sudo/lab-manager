@@ -358,17 +358,6 @@
   .alert.info{background:var(--accent-soft);border-color:var(--accent-border);color:#3730a3}
   .alert.danger{background:var(--danger-soft);border-color:#f3b4b4;color:#991b1b}
   .alert .btn{margin-left:auto}
-  /* presence */
-  .pres-btns{display:flex;gap:6px;flex-wrap:wrap}
-  .pres-btn{border:1.5px solid var(--border2);background:#fff;border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;color:#3d4257}
-  .pres-btn i{width:8px;height:8px;border-radius:50%;display:inline-block}
-  .pres-btn.on{border-color:currentColor;box-shadow:0 0 0 3px rgba(0,0,0,.04)}
-  .pres-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
-  .pres-card{background:#fff;border:1px solid var(--border);border-radius:13px;padding:12px 14px;display:flex;gap:11px;align-items:center;border-left:4px solid #d7dae4}
-  .pres-card .pn{font-weight:700;font-size:13.5px}
-  .pres-card .ps{font-size:12px;font-weight:700;margin-top:1px}
-  .pres-card .pm{font-size:11.5px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .pres-card.stale{opacity:.55}
   /* calendar */
   .cal{background:#fff;border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:var(--sh-sm)}
   .cal-head{display:grid;grid-template-columns:repeat(7,1fr);background:#fafbfe;border-bottom:1px solid var(--border)}
@@ -639,7 +628,7 @@
 const FIREBASE_CONFIG = { apiKey: "AIzaSyD21dnh8GrazqmNvQPXLrOCOLqs4j9o4tg", authDomain: "aml-mag.firebaseapp.com", projectId: "aml-mag", storageBucket: "aml-mag.firebasestorage.app", messagingSenderId: "1051520639327", appId: "1:1051520639327:web:df6b9f48250082c66e56ea", measurementId: "G-XY3QST8EHJ" };
 /* ▲▲▲ ───────────────────────────────────────────────────────────────── ▲▲▲ */
 
-const APP_VERSION = '2.4';
+const APP_VERSION = '2.5';
 const SDK_BASE = window.LABHUB_SDK_BASE || 'https://www.gstatic.com/firebasejs/10.12.2/';
 const LS_MODE = 'labhub-mode';
 const LS_FBCFG = 'labhub-fbconfig';
@@ -767,7 +756,6 @@ const MENUS = [
   { key:'notices',   label:'공지사항',      group:'연구실' },
   { key:'calendar',  label:'연구실/개인 일정',   group:'연구실' },
   { key:'timetable', label:'시간표',        group:'연구실' },
-  { key:'presence',  label:'재실 현황',     group:'연구실' },
   { key:'minutes',   label:'발표 순서',     group:'연구실' },
   { key:'suggest',   label:'건의사항',      group:'연구실' },
   { key:'contacts',  label:'연락처·링크',    group:'연구실' },
@@ -782,7 +770,6 @@ const DEFAULT_PERMS = {
   notices:   { view: ALL, edit: ['admin','grad'] },
   calendar:  { view: ALL, edit: ['admin','grad'] },
   timetable: { view: ALL, edit: ['admin','grad'] },
-  presence:  { view: ALL, edit: ALL },
   minutes:   { view: ALL, edit: ['admin','grad'] },
   fund:      { view: ALL, edit: ['admin','grad'] },
   deadlines: { view: ALL, edit: ['admin','grad','intern'] },
@@ -792,7 +779,7 @@ const DEFAULT_PERMS = {
 };
 const PERM_DESC = {
   notices:'공지 작성·수정', calendar:'연구실 일정 등록·수정 (개인 일정은 누구나)', timetable:'시간표 편집',
-  presence:'(재실 상태는 각자 본인 것만 변경)', minutes:'발표 순서 관리', fund:'연구비 신청 내역 편집',
+  minutes:'발표 순서 관리', fund:'연구비 신청 내역 편집',
   deadlines:'마감·성과 항목 등록·수정', equipment:'장비·재고 등록, 구매요청 승인 (예약·구매요청은 누구나)',
   suggest:'건의 답변·상태 변경·삭제 (글쓰기와 공감은 누구나)',
   contacts:'외부 연락처·링크·라이선스 등록·수정 (본인 연락처는 누구나)'
@@ -1105,30 +1092,6 @@ document.addEventListener('change', e => {
 });
 
 
-/* ---------------- 재실 상태 ---------------- */
-const PRESENCE = [
-  { k:'in',      label:'재실', color:'#16a34a' },
-  { k:'class',   label:'수업', color:'#2563eb' },
-  { k:'meeting', label:'회의', color:'#7c3aed' },
-  { k:'out',     label:'외출', color:'#ea580c' },
-  { k:'trip',    label:'출장', color:'#0891b2' },
-  { k:'leave',   label:'휴가', color:'#a3a3a3' },
-  { k:'home',    label:'퇴근', color:'#6b7280' }
-];
-const PRES_BY = Object.fromEntries(PRESENCE.map(p => [p.k, p]));
-function presenceOf(u){
-  const p = u && u.presence; if(!p || !PRES_BY[p.state]) return null;
-  const stale = !p.at || ymd(new Date(p.at)) !== todayStr();
-  return Object.assign({}, PRES_BY[p.state], { msg: p.msg || '', at: p.at, stale });
-}
-function setMyPresence(state, msg){
-  if(!ME) return;
-  const presence = { state, msg: msg == null ? ((ME.presence && ME.presence.msg) || '') : msg, at: Date.now() };
-  ME.presence = presence;
-  if(S.users[ME.uid]) S.users[ME.uid].presence = presence;
-  dbUpdate('users', ME.uid, { presence }).catch(() => {});
-  scheduleRender();
-}
 
 /* ---------------- 부팅 · 로그인 ---------------- */
 let APP_STARTED = false, meUnsub = null, demoRole = null, signupName = '';
@@ -1369,9 +1332,8 @@ function renderNav(){
   $('#nav').innerHTML = h;
 }
 function renderSideUser(){
-  const p = presenceOf(ME);
-  $('#sideUser').innerHTML = avatar(ME.name, ME.color, '', p && !p.stale ? p.color : null) +
-    '<div class="su-info"><div class="su-name">' + esc(ME.name) + '</div><div class="su-role">' + ROLES[ME.role] + (p && !p.stale ? ' · ' + p.label : '') + '</div></div>' +
+  $('#sideUser').innerHTML = avatar(ME.name, ME.color) +
+    '<div class="su-info"><div class="su-name">' + esc(ME.name) + '</div><div class="su-role">' + ROLES[ME.role] + '</div></div>' +
     '<button id="btnLogout">로그아웃</button>';
   $('#btnLogout').onclick = () => AU.signOut();
 }
@@ -1410,16 +1372,11 @@ document.addEventListener('click', e => {
 /* =================================================================
    홈 (대시보드)
    ================================================================= */
-function presenceButtons(){
-  const cur = ME.presence && presenceOf(ME);
-  return '<div class="pres-btns">' + PRESENCE.map(p =>
-    '<button class="pres-btn' + (cur && !cur.stale && cur.k === p.k ? ' on' : '') + '" data-pres="' + p.k + '" style="' + (cur && !cur.stale && cur.k === p.k ? 'color:' + p.color : '') + '"><i style="background:' + p.color + '"></i>' + p.label + '</button>').join('') + '</div>';
-}
 MOD.dashboard = {
   render(){
     const t = todayStr();
     let h = '<div class="hello">' + avatar(ME.name, ME.color) + '<div><h2>' + esc(ME.name) + '님, 안녕하세요</h2><div class="d">' + fmtDateLong(t) + ' · ' + esc((S.app && S.app.labName) || '') + '</div></div>' +
-            '<div style="margin-left:auto">' + presenceButtons() + '</div></div>';
+            '</div>';
     /* 알림 */
     if(isAdmin()){
       const pend = vals(S.users).filter(u => u.role === 'pending');
@@ -1491,13 +1448,6 @@ MOD.dashboard = {
         (ns.length ? '<div class="list">' + ns.map(n => '<div class="li click" data-notice="' + n.id + '">' + (n.pinned ? '📌' : '') + '<span class="t" style="' + ((n.readBy||[]).includes(ME.uid) ? '' : 'font-weight:700') + '">' + esc(n.title) + '</span><span class="s">' + fmtTs(n.createdAt) + '</span></div>').join('') + '</div>'
                    : '<div class="hint">공지가 없습니다.</div>') + '</div>');
     }
-    if(canView('presence')){
-      const us = vals(S.users).filter(u => ROLE_KEYS.includes(u.role));
-      const cnt = {}; us.forEach(u => { const p = presenceOf(u); const k = p && !p.stale ? p.k : '-'; cnt[k] = (cnt[k] || 0) + 1; });
-      cards.push('<div class="card"><h3>🟢 재실 현황<button class="more" data-go="presence">전체 ›</button></h3>' +
-        '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">' + PRESENCE.filter(p => cnt[p.k]).map(p => '<span class="chip" style="color:' + p.color + '">' + p.label + ' ' + cnt[p.k] + '</span>').join('') + (cnt['-'] ? '<span class="chip">미확인 ' + cnt['-'] + '</span>' : '') + '</div>' +
-        '<div style="display:flex;gap:6px;flex-wrap:wrap">' + us.map(u => { const p = presenceOf(u); return '<span title="' + esc(u.name + (p && !p.stale ? ' · ' + p.label : '')) + '">' + avatar(u.name, u.color, 'sm', p && !p.stale ? p.color : '#d1d5db') + '</span>'; }).join('') + '</div></div>');
-    }
     {
       const td = Planner.mine().filter(x => x.kind === 'todo' && !x.done).sort((a, b) => String(a.dueDate || '9999').localeCompare(String(b.dueDate || '9999')));
       cards.push('<div class="card"><h3>✅ 내 할 일 <span class="muted small" style="font-weight:500">나만 보임</span><button class="more" data-go="calendar">일정 ›</button></h3>' +
@@ -1530,7 +1480,6 @@ MOD.dashboard = {
     return h;
   },
   onclick(e){
-    const p = e.target.closest('[data-pres]'); if(p) return setMyPresence(p.dataset.pres);
     const n = e.target.closest('[data-notice]'); if(n) return Notice.open(n.dataset.notice);
     const ev = e.target.closest('[data-ev]'); if(ev && ev.dataset.ev) return Cal.openEvent(ev.dataset.ev);
     if(ev && ev.dataset.plid) return Planner.edit(Planner.get(ev.dataset.plid));
@@ -1624,40 +1573,6 @@ MOD.notices = {
   },
   oninput(e){ if(e.target.dataset.q !== undefined){ this.q = e.target.value; clearTimeout(this._t); this._t = setTimeout(() => { const pos = e.target.selectionStart; render(); const i = $('[data-q]'); if(i){ i.focus(); i.setSelectionRange(pos, pos); } }, 250); } }
 };
-
-/* =================================================================
-   재실 현황
-   ================================================================= */
-MOD.presence = {
-  render(){
-    const cur = presenceOf(ME);
-    let h = '<div class="card"><h3>내 상태</h3>' + presenceButtons() +
-      '<div style="display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap"><input data-pmsg placeholder="상태 메시지 (예: 14시 복귀, 3층 실험실)" value="' + esc((ME.presence && ME.presence.msg) || '') + '" style="flex:1;min-width:240px">' +
-      '<button class="btn small" data-act="savemsg">메시지 저장</button>' + (cur ? '<span class="hint">마지막 변경 ' + ago(cur.at) + '</span>' : '') + '</div></div>';
-    const us = vals(S.users).filter(u => ROLE_KEYS.includes(u.role));
-    const rank = u => { const p = presenceOf(u); return p && !p.stale ? PRESENCE.findIndex(x => x.k === p.k) : 99; };
-    us.sort((a, b) => rank(a) - rank(b) || String(a.name).localeCompare(String(b.name)));
-    h += '<div class="pres-grid">' + us.map(u => {
-      const p = presenceOf(u); const ok = p && !p.stale;
-      const tt = TT.busyNow(u.name);
-      return '<div class="pres-card' + (p && p.stale ? ' stale' : '') + '" style="border-left-color:' + (ok ? p.color : '#d7dae4') + '">' + avatar(u.name, u.color, '', ok ? p.color : null) +
-        '<div style="min-width:0;flex:1"><div class="pn">' + esc(u.name) + ' <span class="muted small" style="font-weight:500">' + esc(u.position || ROLES[u.role]) + '</span></div>' +
-        '<div class="ps" style="color:' + (ok ? p.color : 'var(--muted)') + '">' + (p ? (p.stale ? '미확인 (어제: ' + p.label + ')' : p.label) : '미확인') + '</div>' +
-        (ok && p.msg ? '<div class="pm" title="' + esc(p.msg) + '">' + esc(p.msg) + '</div>' : '') +
-        (tt ? '<div class="pm">🗓 시간표: ' + esc(tt) + '</div>' : '') +
-        (p ? '<div class="pm">' + ago(p.at) + '</div>' : '') + '</div></div>';
-    }).join('') + '</div>';
-    h += '<div class="hint" style="margin-top:14px">상태는 각자 본인 것만 바꿀 수 있습니다. 날짜가 바뀌면 \'미확인\'으로 표시되니 출근하면 [재실]을 눌러주세요.</div>';
-    return h;
-  },
-  onclick(e){
-    const p = e.target.closest('[data-pres]'); if(p) return setMyPresence(p.dataset.pres);
-    const a = e.target.closest('[data-act="savemsg"]');
-    if(a){ const v = $('[data-pmsg]').value.trim(); setMyPresence((ME.presence && ME.presence.state) || 'in', v); toast('상태 메시지를 저장했습니다'); }
-  },
-  onkeydown(e){ if(e.key === 'Enter' && e.target.dataset.pmsg !== undefined){ e.target.blur(); $('[data-act="savemsg"]').click(); } }
-};
-
 
 /* =================================================================
    연구실 일정 (달력)
@@ -2553,8 +2468,8 @@ MOD.admin = {
     h += '<div class="card"><h3>역할 안내</h3><div class="small" style="line-height:1.9">' +
       '<b>관리자</b> — 모든 메뉴 편집, 구성원 승인·역할 변경, 메뉴 권한 설정, 백업·복원<br>' +
       '<b>교수</b> — 관리자와 같되, 데이터를 통째로 바꿀 수 있는 작업(백업 복원·불러오기, 초기화)과 관리자 계정 변경·관리자 지정은 할 수 없음<br>' +
-      '<b>대학원생</b> · <b>학부연구생</b> — [메뉴 권한] 탭에서 정한 대로 보기/편집. 개인 일정·장비 예약·구매 요청·내 재실 상태는 언제나 가능<br>' +
-      '<b>열람전용</b> — 보기만 가능 (재실 상태 변경 제외)<br><b>승인대기</b> — 가입만 한 상태, 아무것도 볼 수 없음</div></div>';
+      '<b>대학원생</b> · <b>학부연구생</b> — [메뉴 권한] 탭에서 정한 대로 보기/편집. 개인 일정·장비 예약·구매 요청은 언제나 가능<br>' +
+      '<b>열람전용</b> — 보기만 가능<br><b>승인대기</b> — 가입만 한 상태, 아무것도 볼 수 없음</div></div>';
     return h;
   },
   roster(){
@@ -2580,7 +2495,7 @@ MOD.admin = {
       '<table class="tbl perm-tbl"><thead><tr><th>메뉴</th><th>편집 권한이 하는 일</th>' + ['grad','intern','viewer'].map(r => '<th>' + ROLES[r] + '</th>').join('') + '</tr></thead><tbody>';
     for(const m of Object.keys(DEFAULT_PERMS)){
       h += '<tr><td><b>' + MENU_BY[m].label + '</b></td><td class="muted small">' + PERM_DESC[m] + '</td>' + ['grad','intern','viewer'].map(r =>
-        '<td><select data-perm="' + m + '|' + r + '">' + opt('none', '숨김', lvl(m, r)) + opt('view', '보기', lvl(m, r)) + (r === 'viewer' || m === 'presence' ? '' : opt('edit', '편집', lvl(m, r))) + '</select></td>').join('') + '</tr>';
+        '<td><select data-perm="' + m + '|' + r + '">' + opt('none', '숨김', lvl(m, r)) + opt('view', '보기', lvl(m, r)) + (r === 'viewer' ? '' : opt('edit', '편집', lvl(m, r))) + '</select></td>').join('') + '</tr>';
     }
     h += '</tbody></table><div style="display:flex;gap:8px;margin-top:14px"><button class="btn primary" data-act="saveperm">권한 저장</button><button class="btn" data-act="resetperm">기본값으로</button></div></div>';
     return h;
@@ -2589,7 +2504,7 @@ MOD.admin = {
     const a = S.app || {};
     return '<div class="card" style="max-width:640px"><h3>연구실 정보</h3><div class="form">' +
       fld('연구실 이름 (왼쪽 위에 표시)', '<input id="labName" value="' + esc(a.labName || '') + '">', true) +
-      fld('현재 학기 (홈·재실현황의 시간표 기준)', '<select id="labSem"><option value="">자동 (가장 최근)</option>' + TT.list().map(t => opt(t.id, t.name || t.id, a.semester)).join('') + '</select>', true) +
+      fld('현재 학기 (홈의 오늘 내 시간표 기준)', '<select id="labSem"><option value="">자동 (가장 최근)</option>' + TT.list().map(t => opt(t.id, t.name || t.id, a.semester)).join('') + '</select>', true) +
       '</div><div style="margin-top:14px"><button class="btn primary" data-act="savelab">저장</button></div></div>' +
       '<div class="card" style="max-width:640px"><h3>연결 정보</h3><div class="small" style="line-height:1.9">모드: <b>' + (MODE === 'demo' ? '체험 모드 (이 브라우저에만 저장)' : 'Firebase (' + esc((FIREBASE_CONFIG || {}).projectId || JSON.parse(localStorage.getItem(LS_FBCFG) || '{}').projectId || '') + ')') + '</b><br>버전: ' + APP_VERSION + '</div>' +
       (MODE === 'demo' && isRoot() ? '<div style="margin-top:10px"><button class="btn ghost-danger small" data-act="wipedemo">체험 데이터 모두 지우기</button></div>' : '') + '</div>';
@@ -4088,7 +4003,7 @@ service cloud.firestore {
       allow create: if signedIn() && getAfter(userPath()).data.role == 'admin';
     }
 
-    // 구성원 계정: 가입 시 승인대기로만 생성 가능, 본인은 이름·재실상태 등만 수정 가능
+    // 구성원 계정: 가입 시 승인대기로만 생성 가능, 본인은 이름·직위·색만 수정 가능
     match /users/{uid} {
       allow read: if isMember() || (signedIn() && request.auth.uid == uid);
       allow create: if isRoot() || (isAdmin() && request.resource.data.role != 'admin') || (signedIn() && request.auth.uid == uid && (
@@ -4098,7 +4013,7 @@ service cloud.firestore {
           && existsAfter(/databases/$(database)/documents/meta/bootstrap))));
       // 교수는 관리자 계정을 바꾸거나 누군가를 관리자로 지정할 수 없음
       allow update: if isRoot() || (isAdmin() && resource.data.role != 'admin' && request.resource.data.role != 'admin')
-        || (signedIn() && request.auth.uid == uid && onlyChanged(['name', 'presence', 'position', 'color']));
+        || (signedIn() && request.auth.uid == uid && onlyChanged(['name', 'position', 'color']));
       allow delete: if isRoot() || (isAdmin() && resource.data.role == 'pending');
     }
 
