@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>연구실 관리</title>
+<title>첨단 메카트로닉스 실험실</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#161827">
+<meta name="theme-color" content="#0c2a47">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="연구실">
@@ -35,14 +35,14 @@
   .layout{display:flex;min-height:100vh}
   .sidebar{width:238px;flex-shrink:0;background:linear-gradient(180deg,var(--side-bg1),var(--side-bg2));color:#a7aec8;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
   .brand{display:flex;gap:11px;align-items:center;padding:20px 18px 14px}
-  .brand-logo{width:35px;height:35px;border-radius:11px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:16px;box-shadow:0 5px 14px rgba(79,70,229,.5);flex-shrink:0}
+  .brand-logo{width:35px;height:35px;border-radius:11px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:16px;box-shadow:0 5px 14px rgba(11,74,128,.5);flex-shrink:0}
   .brand-t{font-weight:800;color:#fff;font-size:14px;letter-spacing:-.02em;white-space:nowrap}
   .brand-s{font-size:8.5px;color:#697094;letter-spacing:.16em;margin-top:2.5px;font-weight:700}
   .side-nav{padding:2px 12px 10px;flex:1}
   .nav-sec{font-size:10.5px;color:#5b6180;font-weight:800;letter-spacing:.13em;padding:16px 11px 6px}
   .side-nav button{display:flex;align-items:center;gap:10px;width:100%;border:none;background:transparent;color:#a7aec8;padding:9px 11px;border-radius:10px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;text-align:left;transition:background .14s,color .14s;letter-spacing:-.01em;margin-bottom:1px;position:relative}
   .side-nav button:hover{background:rgba(255,255,255,.06);color:#e8ebf7}
-  .side-nav button.active{background:linear-gradient(90deg,rgba(99,102,241,.30),rgba(124,58,237,.14));color:#fff}
+  .side-nav button.active{background:linear-gradient(90deg,rgba(11,74,128,.30),rgba(11,74,128,.14));color:#fff}
   .side-nav button.active::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(180deg,var(--accent),var(--accent2))}
   .side-nav button svg{flex-shrink:0;opacity:.9}
   .side-nav button .pv{width:23px;height:23px;border-radius:7px;background:rgba(255,255,255,.09);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;font-style:normal;color:#c8cde4;flex-shrink:0;transition:all .14s}
@@ -94,7 +94,7 @@
   .bstat.badd{border-left-color:var(--border2);border-style:dashed;background:transparent;box-shadow:none;display:flex;flex-direction:column;justify-content:center}
   .badd-row{display:flex;gap:6px;margin-top:7px}
   .badd-input{flex:1;min-width:0;border:1px solid var(--border2);border-radius:7px;padding:5px 8px;font-size:12.5px;background:#fff}
-  .badd-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+  .badd-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(11,74,128,.12)}
   /* project header */
   .proj-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 16px}
   .proj-info label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:700;letter-spacing:.02em}
@@ -106,7 +106,7 @@
   .subtabs{display:flex;gap:8px;margin:2px 0 16px}
   .subtabs button{border:1px solid var(--border2);background:#fff;padding:8px 20px;border-radius:999px;font-size:13.5px;font-weight:700;cursor:pointer;color:var(--muted);font-family:inherit;transition:all .15s;letter-spacing:-.01em}
   .subtabs button:hover{border-color:var(--accent-border);color:var(--accent)}
-  .subtabs button.active{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#fff;box-shadow:0 4px 12px rgba(79,70,229,.3)}
+  .subtabs button.active{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#fff;box-shadow:0 4px 12px rgba(11,74,128,.3)}
   .subtabs button.active.bank{background:linear-gradient(135deg,#0e7490,#0891b2);box-shadow:0 4px 12px rgba(8,145,178,.3)}
   /* batch card */
   .batch{border:1px solid var(--border);border-radius:14px;margin-bottom:14px;background:#fff;overflow:hidden;box-shadow:var(--sh-sm);transition:box-shadow .2s}
@@ -150,7 +150,7 @@
   tfoot td{background:transparent;font-weight:800;border-top:1.5px solid var(--border2);padding:8px 4px}
   /* inputs & buttons */
   input,select,textarea{border:1px solid var(--border2);border-radius:8px;padding:6.5px 10px;font-size:13.5px;font-family:inherit;color:var(--text);background:#fff;transition:border-color .15s,box-shadow .15s}
-  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,.14)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(11,74,128,.14)}
   input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px;padding:0;cursor:pointer;box-shadow:none}
   /* 작성 체크박스는 다른 색(청록)으로 구분 */
   input.chk-written{accent-color:#0d9488;width:16px;height:16px}
@@ -158,8 +158,8 @@
   tbody tr:hover td.written-cell{background:#e3f8f5}
   button.btn{border:1px solid var(--border2);background:#fff;border-radius:9px;padding:7.5px 14px;font-size:13px;cursor:pointer;font-weight:600;color:#3d4257;font-family:inherit;transition:all .15s;letter-spacing:-.01em}
   button.btn:hover{background:#f6f7fb;border-color:#c4c8d6}
-  button.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#fff;box-shadow:0 4px 12px rgba(79,70,229,.28)}
-  button.btn.primary:hover{filter:brightness(1.07);box-shadow:0 6px 16px rgba(79,70,229,.36)}
+  button.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#fff;box-shadow:0 4px 12px rgba(11,74,128,.28)}
+  button.btn.primary:hover{filter:brightness(1.07);box-shadow:0 6px 16px rgba(11,74,128,.36)}
   button.btn.ghost-danger{color:var(--danger)}
   button.btn.ghost-danger:hover{background:var(--danger-soft);border-color:#f3b4b4}
   button.btn.small{padding:4.5px 11px;font-size:12px}
@@ -339,7 +339,7 @@
   .modal .mfoot .left{margin-right:auto}
   .modal.wide{max-width:860px}
   /* auth */
-  .auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:30px 16px;background:radial-gradient(1200px 600px at 10% -10%,#e7e9ff,transparent),radial-gradient(900px 500px at 110% 110%,#f1e8ff,transparent),var(--bg)}
+  .auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:30px 16px;background:radial-gradient(1200px 600px at 10% -10%,#eef2f6,transparent),radial-gradient(900px 500px at 110% 110%,#eef2f6,transparent),var(--bg)}
   .auth-card{background:#fff;border:1px solid var(--border);border-radius:20px;box-shadow:var(--sh-lg);padding:30px 30px 26px;width:100%;max-width:430px}
   .auth-card.wide{max-width:760px}
   .auth-brand{display:flex;align-items:center;gap:12px;margin-bottom:20px}
@@ -358,8 +358,9 @@
   .auth-msg.err{color:var(--danger)} .auth-msg.ok{color:var(--ok)}
   .choice{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
   .choice button{border:1.5px solid var(--border2);background:#fff;border-radius:14px;padding:16px;text-align:left;cursor:pointer;font-family:inherit;transition:all .15s}
-  .choice button:hover{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,.1)}
-  .choice b{display:block;font-size:14px;margin-bottom:4px;color:var(--text)}
+  .choice button:hover{border-color:var(--accent);box-shadow:0 0 0 3px rgba(11,74,128,.1)}
+  .choice button > b{display:block;font-size:14px;margin-bottom:4px;color:var(--text)}
+  .choice span b{color:var(--text)}
   .choice span{font-size:12px;color:var(--muted);line-height:1.5}
   @media (max-width:640px){ .choice{grid-template-columns:1fr} }
   /* dashboard */
@@ -368,7 +369,7 @@
   .hello .d{color:var(--muted);font-size:13px;margin-top:2px}
   .alert{display:flex;align-items:center;gap:10px;border-radius:12px;padding:11px 15px;font-size:13px;margin-bottom:12px;border:1px solid}
   .alert.warn{background:var(--warn-soft);border-color:#fbe3a3;color:#8a5a10}
-  .alert.info{background:var(--accent-soft);border-color:var(--accent-border);color:#3730a3}
+  .alert.info{background:var(--accent-soft);border-color:var(--accent-border);color:#083a66}
   .alert.danger{background:var(--danger-soft);border-color:#f3b4b4;color:#991b1b}
   .alert .btn{margin-left:auto}
   /* calendar */
@@ -417,8 +418,8 @@
   .wk-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
   .wk-col{border-right:1px solid #eef0f5;min-height:340px;cursor:pointer;min-width:0;display:flex;flex-direction:column}
   .wk-col:last-child{border-right:none}
-  .wk-col:hover{background:#fafbff}
-  .wk-col.today{background:#f6f7ff}
+  .wk-col:hover{background:#f8fafc}
+  .wk-col.today{background:#f3f7fb}
   .wk-h{padding:9px 8px 8px;border-bottom:1px solid var(--border);background:#fafbfe;text-align:center;font-size:12px;font-weight:700;color:var(--muted)}
   .wk-h b{display:block;font-size:19px;color:var(--ink, #1d2033);letter-spacing:-.02em;line-height:1.3}
   .wk-col.sun .wk-h, .wk-col.sun .wk-h b{color:#dc2626} .wk-col.sat .wk-h, .wk-col.sat .wk-h b{color:#2563eb}
@@ -436,7 +437,7 @@
   @media (max-width:760px){ .wk-grid{grid-template-columns:1fr} .wk-col{min-height:0;border-right:none;border-bottom:1px solid #eef0f5;flex-direction:row} .wk-h{width:64px;flex-shrink:0;border-bottom:none;border-right:1px solid var(--border)} .wk-empty{padding:8px 0;text-align:left} }
   .cal-day{min-height:108px;border-right:1px solid #eef0f5;border-bottom:1px solid #eef0f5;padding:5px 5px 6px;cursor:pointer;transition:background .1s;min-width:0}
   .cal-day:nth-child(7n){border-right:none}
-  .cal-day:hover{background:#fafbff}
+  .cal-day:hover{background:#f8fafc}
   .cal-day.other{background:#fbfbfd}
   .cal-day.other .dn{opacity:.4}
   .cal-day .dn{font-size:12px;font-weight:700;padding:2px 5px;display:inline-block;border-radius:7px}
@@ -493,7 +494,7 @@
   .prewrap a{color:var(--accent)}
   .eq-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px 16px;box-shadow:var(--sh-sm);cursor:pointer;transition:all .15s}
   .eq-card:hover{box-shadow:var(--sh-md)}
-  .eq-card.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+  .eq-card.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(11,74,128,.12)}
   .eq-card .en{font-weight:700;font-size:14px}
   .eq-card .em{font-size:12px;color:var(--muted);margin-top:4px}
   .qty{display:inline-flex;align-items:center;gap:4px}
@@ -535,7 +536,7 @@
   .pl-items{display:flex;flex-direction:column;gap:7px}
   .pl-item{display:grid;grid-template-columns:auto 1fr auto;gap:11px;align-items:center;background:#fff;border:1px solid var(--border);border-radius:12px;padding:9px 12px;border-left:4px solid var(--c);min-width:0;box-shadow:var(--sh-sm)}
   .pl-item.done{opacity:.55} .pl-item.done .pt{text-decoration:line-through}
-  .pl-item.ro{background:#fafbff}
+  .pl-item.ro{background:#f8fafc}
   .pl-chk{width:20px;height:20px;border-radius:50%;border:2px solid var(--border2);background:transparent;display:grid;place-items:center;padding:0;cursor:pointer;color:#fff;font-size:11px;line-height:1}
   .pl-item.todo .pl-chk{border-radius:6px}
   .pl-item.done .pl-chk{background:var(--ok);border-color:var(--ok)}
@@ -591,6 +592,49 @@
   .view-drop{outline:3px dashed var(--accent);outline-offset:-8px;border-radius:16px}
   @media (max-width:920px){ .side-user{display:none} }
 
+
+  /* ================= v3.0 디자인: AML 네이비 (그라데이션·그림자 제거, 얇은 선 위주) ================= */
+
+:root{--accent:#0b4a80;--accent2:#0b4a80;--accent-hover:#083a66;--accent-soft:#edf3f8;--accent-border:#bcd0e2;
+--bg:#f5f6f8;--border:#e2e5ea;--border2:#d3d8df;--text:#141a22;--muted:#5d6774;
+--side-bg1:#0c2a47;--side-bg2:#0c2a47;--nav-on-bg:rgba(255,255,255,.11);--nav-on-fg:#fff;--nav-bar:#5aa9e6;
+--r-card:10px;--r-btn:7px;--sh-sm:none;--sh-md:0 4px 14px rgba(15,23,35,.07)}
+.sidebar{color:#a9bbcd} .side-nav button{color:#a9bbcd} .nav-sec{color:#6f879f} .brand-s{color:#6f879f} .side-foot{color:#6f879f}
+
+/* ===== 공통: 장식 덜어내기 ===== */
+body{letter-spacing:-.012em}
+.sidebar{background:var(--side-bg1)}
+.brand-logo{background:#fff url(data:image/png;base64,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) center/86% no-repeat;color:transparent;box-shadow:none;border-radius:8px;font-size:0}
+.brand-s{letter-spacing:.14em}
+.side-nav button{border-radius:7px;font-weight:500}
+.side-nav button.active{background:var(--nav-on-bg);color:var(--nav-on-fg);font-weight:700}
+.side-nav button.active::before{background:var(--nav-bar)}
+.side-nav button.active .pv{background:var(--accent)}
+header{background:#fff;backdrop-filter:none}
+.page-title{font-weight:700}
+.card,.me-tile,.cal,.chat,.bg-card,.notice{border-radius:var(--r-card);box-shadow:none}
+.me-tile:hover{box-shadow:none;transform:none;border-color:var(--accent-border)}
+.modal,.auth-card{border-radius:calc(var(--r-card) + 2px);box-shadow:0 18px 50px rgba(15,23,35,.18)}
+button.btn{border-radius:var(--r-btn);font-weight:600;color:var(--text)}
+button.btn.primary{background:var(--accent);border-color:var(--accent);box-shadow:none;color:#fff}
+button.btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover);box-shadow:none;transform:none}
+.subtabs button,.fund-top .pchip,.seg,.hdr-btn{border-radius:var(--r-btn)}
+.subtabs button.active,.subtabs button.active.bank,.fund-top .pchip.on{background:var(--accent);box-shadow:none;border-color:var(--accent);color:#fff}
+.alert{border-radius:var(--r-btn)}
+.chip,.badge,.mode-chip{border-radius:5px;font-weight:600}
+.side-nav button .cnt,.chat-room .ru{border-radius:5px}
+.cal-legend .chip{border-radius:var(--r-btn)}
+.auth{background:var(--bg)}
+.notice.pinned{background:#fff}
+.chat-ic{border-radius:8px;background:var(--accent)} .chat-ic.g{background:var(--muted)}
+.chat-m .bub{border-radius:10px} .chat-day{border-radius:5px}
+.ev,.ev.lab{border-radius:4px;box-shadow:none} .wk-item{border-radius:5px} .wk-item.lab{box-shadow:none}
+.wk-col.today .wk-h b{border-radius:6px}
+h3{letter-spacing:-.015em}
+
+.bud,.bud-card,.fund-card{border-radius:var(--r-card)}
+.brand-t{white-space:normal;line-height:1.25;font-size:13px;font-weight:700}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(11,74,128,.12)}
 </style>
 </head>
 <body>
@@ -699,7 +743,7 @@
 const FIREBASE_CONFIG = { apiKey: "AIzaSyD21dnh8GrazqmNvQPXLrOCOLqs4j9o4tg", authDomain: "aml-mag.firebaseapp.com", projectId: "aml-mag", storageBucket: "aml-mag.firebasestorage.app", messagingSenderId: "1051520639327", appId: "1:1051520639327:web:df6b9f48250082c66e56ea", measurementId: "G-XY3QST8EHJ" };
 /* ▲▲▲ ───────────────────────────────────────────────────────────────── ▲▲▲ */
 
-const APP_VERSION = '2.9';
+const APP_VERSION = '3.0';
 const SDK_BASE = window.LABHUB_SDK_BASE || 'https://www.gstatic.com/firebasejs/10.12.2/';
 const LS_MODE = 'labhub-mode';
 const LS_FBCFG = 'labhub-fbconfig';
@@ -1185,7 +1229,7 @@ function hideBoot(){ $('#boot').hidden = true; }
 function authCard(inner, wide){
   hideBoot(); $('#appLayout').hidden = true;
   const a = $('#authScreen'); a.hidden = false;
-  a.innerHTML = '<div class="auth-card' + (wide ? ' wide' : '') + '"><div class="auth-brand"><div class="brand-logo">L</div><div><h1>연구실 관리 프로그램</h1>' +
+  a.innerHTML = '<div class="auth-card' + (wide ? ' wide' : '') + '"><div class="auth-brand"><div class="brand-logo">L</div><div><h1>첨단 메카트로닉스 실험실</h1>' +
     '<p>연구비 · 시간표 · 일정 · 장비 · 회의록을 한 곳에서</p></div></div>' + inner + '</div>';
   return a;
 }
@@ -1359,7 +1403,7 @@ async function onAuthUser(user){
 }
 function defaultApp(){
   const grp = { admin:'교수', grad:'대학원생', intern:'학부생', viewer:'기타' }[ME.role] || '기타';
-  return { labName:'연구실', perms: clone(DEFAULT_PERMS), roster: ME ? [{ name: ME.name, group: grp, color: ME.color || hashColor(ME.name) }] : [],
+  return { labName:'첨단 메카트로닉스 실험실', perms: clone(DEFAULT_PERMS), roster: ME ? [{ name: ME.name, group: grp, color: ME.color || hashColor(ME.name) }] : [],
            semester:'2026-2', createdAt: Date.now() };
 }
 function startApp(){
@@ -1370,6 +1414,7 @@ function startApp(){
     if(isAdmin()){
       if(!d) dbSet('settings', 'app', defaultApp()).catch(() => {});
       else if(Object.keys(DEFAULT_PERMS).some(k => !(d.perms && d.perms[k]))) dbSet('settings', 'app', { perms: perms() }, true).catch(() => {});
+      else if(d.labName === '연구실') dbSet('settings', 'app', { labName: '첨단 메카트로닉스 실험실' }, true).catch(() => {});   /* 예전 기본 이름을 실제 연구실 이름으로 */
     }
     applyBrand(); syncSubscriptions(); scheduleRender();
   }));
@@ -1392,7 +1437,7 @@ function teardownApp(){
   $('#appLayout').hidden = true;
 }
 function applyBrand(){
-  const n = (S.app && S.app.labName) || '연구실';
+  const n = (S.app && S.app.labName) || '첨단 메카트로닉스 실험실';
   $('#brandName').textContent = n; $('#brandLogo').textContent = n.trim().charAt(0) || 'L';
   document.title = n + ' 관리';
 }
@@ -1470,10 +1515,10 @@ MOD.dashboard = {
     /* 알림 */
     if(isAdmin()){
       const pend = vals(S.users).filter(u => u.role === 'pending');
-      if(pend.length) h += '<div class="alert info">👤 승인 대기 중인 가입 신청 <b>' + pend.length + '명</b> (' + pend.map(u => esc(u.name)).join(', ') + ')<button class="btn small primary" data-go="admin">승인하러 가기</button></div>';
+      if(pend.length) h += '<div class="alert info">승인 대기 중인 가입 신청 <b>' + pend.length + '명</b> (' + pend.map(u => esc(u.name)).join(', ') + ')<button class="btn small primary" data-go="admin">승인하러 가기</button></div>';
       const lb = S.app && S.app.lastBackupAt;
-      if(S.appLoaded && (!lb || Date.now() - lb > 7 * 86400000)) h += '<div class="alert warn">💾 ' + (lb ? '마지막 전체 백업이 ' + ago(lb) + '입니다.' : '아직 전체 백업 파일을 받은 적이 없습니다.') + ' 일주일에 한 번 백업 파일을 받아두세요.<button class="btn small" data-go="backup">백업하기</button></div>';
-      if(isRoot() && S.appLoaded && !vals(S.timetables).length && roster().length <= 1) h += '<div class="alert info">📦 처음 사용하시나요? 함께 제공된 <b>연구실_초기데이터.json</b>을 불러오면 명단·2026-2학기 시간표·연구비 데이터가 채워집니다.<button class="btn small primary" data-go="backup">초기 데이터 불러오기</button></div>';
+      if(S.appLoaded && (!lb || Date.now() - lb > 7 * 86400000)) h += '<div class="alert warn">' + (lb ? '마지막 전체 백업이 ' + ago(lb) + '입니다.' : '아직 전체 백업 파일을 받은 적이 없습니다.') + ' 일주일에 한 번 백업 파일을 받아두세요.<button class="btn small" data-go="backup">백업하기</button></div>';
+      if(isRoot() && S.appLoaded && !vals(S.timetables).length && roster().length <= 1) h += '<div class="alert info">처음 사용하시나요? 함께 제공된 <b>연구실_초기데이터.json</b>을 불러오면 명단·2026-2학기 시간표·연구비 데이터가 채워집니다.<button class="btn small primary" data-go="backup">초기 데이터 불러오기</button></div>';
     }
     const unread = vals(S.notices).filter(n => !(n.readBy || []).includes(ME.uid));
     /* 오늘의 나 — 내 것만 모아 보기 */
@@ -1510,44 +1555,44 @@ MOD.dashboard = {
       }
       if(tiles.length) h += '<div class="me-strip">' + tiles.join('') + '</div>';
     }
-    if(canView('notices') && unread.length) h += '<div class="alert info">📢 읽지 않은 공지 <b>' + unread.length + '건</b> — ' + esc(unread.sort((a,b) => (b.createdAt||0) - (a.createdAt||0))[0].title) + '<button class="btn small" data-go="notices">보기</button></div>';
+    if(canView('notices') && unread.length) h += '<div class="alert info">읽지 않은 공지 <b>' + unread.length + '건</b> — ' + esc(unread.sort((a,b) => (b.createdAt||0) - (a.createdAt||0))[0].title) + '<button class="btn small" data-go="notices">보기</button></div>';
 
     const cards = [];
     if(canView('calendar')){
       const occ = Cal.items(t, t);
-      cards.push('<div class="card"><h3>📅 오늘 일정<button class="more" data-go="calendar">달력 ›</button></h3>' +
+      cards.push('<div class="card"><h3>오늘 일정<button class="more" data-go="calendar">달력 ›</button></h3>' +
         (occ.length ? '<div class="list">' + occ.map(o => '<div class="li click" data-ev="' + esc(o.ev ? o.ev.id : '') + '" data-plid="' + esc(o.pl ? o.pl.id : '') + '">' + Cal.dot(o) + '<span class="t">' + esc(o.title) + '</span>' + Cal.who(o) + '<span class="s">' + esc(o.timeLabel) + '</span></div>').join('') + '</div>'
                     : '<div class="hint">오늘 등록된 일정이 없습니다.</div>') + '</div>');
     }
     if(canView('timetable')){
       const my = TT.myToday();
-      cards.push('<div class="card"><h3>🗓 오늘 내 시간표<button class="more" data-go="timetable">전체 ›</button></h3>' +
+      cards.push('<div class="card"><h3>오늘 내 시간표<button class="more" data-go="timetable">전체 ›</button></h3>' +
         (my === null ? '<div class="hint">시간표가 아직 없습니다.</div>' :
          my.length ? '<div class="list">' + my.map(r => '<div class="li"><span class="chip accent">' + r.k + '</span><span class="t">' + esc(r.what) + '</span><span class="s">' + r.s + '–' + r.e + '</span></div>').join('') + '</div>'
                    : '<div class="hint">오늘 시간표에 내 이름이 있는 시간이 없습니다.</div>') + '</div>');
     }
     if(canView('deadlines')){
       const dl = vals(S.deadlines).filter(d => !Deadline.isDone(d) && d.date >= addDays(t, -1)).sort((a,b) => a.date.localeCompare(b.date)).slice(0, 6);
-      cards.push('<div class="card"><h3>⏰ 다가오는 마감<button class="more" data-go="deadlines">전체 ›</button></h3>' +
+      cards.push('<div class="card"><h3>다가오는 마감<button class="more" data-go="deadlines">전체 ›</button></h3>' +
         (dl.length ? '<div class="list">' + dl.map(d => { const i = ddayInfo(d.date); return '<div class="li click" data-go="deadlines"><span class="dday ' + i.cls + '">' + i.label + '</span><span class="t">' + esc(d.title) + '</span><span class="s">' + esc((d.owners || []).join(', ')) + '</span></div>'; }).join('') + '</div>'
                    : '<div class="hint">예정된 마감이 없습니다.</div>') + '</div>');
     }
     if(canView('notices')){
       const ns = vals(S.notices).sort((a,b) => (b.pinned?1:0) - (a.pinned?1:0) || (b.createdAt||0) - (a.createdAt||0)).slice(0, 5);
-      cards.push('<div class="card"><h3>📢 공지사항<button class="more" data-go="notices">전체 ›</button></h3>' +
+      cards.push('<div class="card"><h3>공지사항<button class="more" data-go="notices">전체 ›</button></h3>' +
         (ns.length ? '<div class="list">' + ns.map(n => '<div class="li click" data-notice="' + n.id + '">' + (n.pinned ? '📌' : '') + '<span class="t" style="' + ((n.readBy||[]).includes(ME.uid) ? '' : 'font-weight:700') + '">' + esc(n.title) + '</span><span class="s">' + fmtTs(n.createdAt) + '</span></div>').join('') + '</div>'
                    : '<div class="hint">공지가 없습니다.</div>') + '</div>');
     }
     {
       const td = Planner.mine().filter(x => x.kind === 'todo' && !x.done).sort((a, b) => String(a.dueDate || '9999').localeCompare(String(b.dueDate || '9999')));
-      cards.push('<div class="card"><h3>✅ 내 할 일 <span class="muted small" style="font-weight:500">나만 보임</span><button class="more" data-go="calendar">일정 ›</button></h3>' +
+      cards.push('<div class="card"><h3>내 할 일 <span class="muted small" style="font-weight:500">나만 보임</span><button class="more" data-go="calendar">일정 ›</button></h3>' +
         (td.length ? '<div class="list">' + td.slice(0, 6).map(x => { const d = Planner.due(x); return '<div class="li click" data-plid="' + x.id + '" data-ev="">' + (d ? '<span class="dday ' + (d.cls === 'crit' ? 'hot' : d.cls === 'warn' ? 'warm' : '') + '">' + d.label + '</span>' : '<span class="dday">기한 없음</span>') + '<span class="t">' + esc(x.title) + '</span><span class="s">' + esc(Planner.catName(x.cat)) + '</span></div>'; }).join('') + '</div>'
                     : '<div class="hint">남은 할 일이 없습니다.</div>') + '</div>');
     }
     if(canView('equipment')){
       const rs = vals(S.reservations).filter(r => r.date === t).sort((a,b) => a.start.localeCompare(b.start));
       const pend = vals(S.purchases).filter(p => p.status === '요청');
-      cards.push('<div class="card"><h3>🔧 오늘 장비 예약<button class="more" data-go="equipment">장비·물품 ›</button></h3>' +
+      cards.push('<div class="card"><h3>오늘 장비 예약<button class="more" data-go="equipment">장비·물품 ›</button></h3>' +
         (rs.length ? '<div class="list">' + rs.map(r => '<div class="li"><span class="chip">' + esc((S.equipment[r.equipId] || {}).name || '?') + '</span><span class="t">' + esc(r.userName) + ' · ' + esc(r.purpose || '') + '</span><span class="s">' + r.start + '–' + r.end + '</span></div>').join('') + '</div>'
                    : '<div class="hint">오늘 예약이 없습니다.</div>') +
         (canEdit('equipment') && pend.length ? '<div class="alert warn" style="margin:10px 0 0">🛒 처리 대기 구매요청 ' + pend.length + '건<button class="btn small" data-go="equipment">보기</button></div>' : '') +
@@ -1676,7 +1721,7 @@ const HOLIDAYS = {
   '2027-05-13':'부처님오신날','2027-06-06':'현충일','2027-08-15':'광복절','2027-09-14':'추석','2027-09-15':'추석','2027-09-16':'추석',
   '2027-10-03':'개천절','2027-10-09':'한글날','2027-12-25':'성탄절'
 };
-const LAB_CATS = { '랩미팅':'#4f46e5', '세미나':'#0891b2', '행사':'#db2777', '출장':'#0d9488', '휴가':'#9ca3af', '마감':'#dc2626', '기타':'#6b7280' };
+const LAB_CATS = { '랩미팅':'#0b4a80', '세미나':'#0891b2', '행사':'#db2777', '출장':'#0d9488', '휴가':'#9ca3af', '마감':'#dc2626', '기타':'#6b7280' };
 const PERSONAL_CATS = ['약속','수업','회의','연구','실무','실험실','출장','휴가','개인','기타'];
 const Cal = {
   month: todayStr().slice(0, 7),
@@ -1702,7 +1747,7 @@ const Cal = {
     }else{ const e = addDays(ev.start, dur); if(e >= from && ev.start <= to) out.push({ s: ev.start, e }); }
     return out;
   },
-  color(ev){ return ev.type === 'lab' ? (LAB_CATS[ev.cat] || '#4f46e5') : personColor(ev.ownerName || userName(ev.uid)); },
+  color(ev){ return ev.type === 'lab' ? (LAB_CATS[ev.cat] || '#0b4a80') : personColor(ev.ownerName || userName(ev.uid)); },
   visible(ev){
     if(this.f.onlyMe && !(ev.uid === ME.uid && ev.type === 'personal') && !(ev.attendees || []).includes(ME.name)) return false;
     if(PREVIEW && ev.visibility === 'private') return false;
@@ -1896,7 +1941,7 @@ MOD.calendar = {
       '<div style="margin-bottom:8px"><div class="small" style="font-weight:800;color:' + (d === t ? 'var(--accent)' : 'var(--muted)') + ';margin:6px 0 2px">' + fmtDate(d) + (d === t ? ' · 오늘' : '') + '</div><div class="list">' +
       up[d].map(o => '<div class="li click" ' + (o.kind === 'event' ? 'data-evid="' + o.ev.id + '"' : o.kind === 'dl' ? 'data-dl="' + o.dl.id + '"' : o.kind === 'pl' ? 'data-pl="' + o.pl.id + '"' : '') + '>' + Cal.dot(o) + '<span class="t">' + esc(o.title) + '</span>' + Cal.who(o) + '<span class="s">' + esc(o.timeLabel) + '</span></div>').join('') + '</div></div>').join('')
       : '<div class="hint">예정된 일정이 없습니다.</div>') + '</div>';
-    if(!PREVIEW && isMember()) h += '<div class="card" style="margin-top:18px"><h3>✅ 내 할 일 <span class="muted small" style="font-weight:500">나만 보임 · 기한이 있으면 달력에 ☑ 로 표시</span><button class="more" data-padd="todo">＋ 할 일</button></h3>' + Planner.todosHTML() + '</div>';
+    if(!PREVIEW && isMember()) h += '<div class="card" style="margin-top:18px"><h3>내 할 일 <span class="muted small" style="font-weight:500">나만 보임 · 기한이 있으면 달력에 ☑ 로 표시</span><button class="more" data-padd="todo">＋ 할 일</button></h3>' + Planner.todosHTML() + '</div>';
     h += '<div class="hint" style="margin-top:6px">🔒 비밀 일정은 본인에게만 보입니다 (관리자도, 참여 인원으로 넣은 사람도 볼 수 없음). 연구실 일정은 색이 채워진 막대로 맨 위에, 개인 일정은 연한 색으로 그 아래에 표시됩니다. 위쪽 칩으로 연구실 일정 / 내 개인 일정 / 공유 일정을 따로 켜고 끌 수 있습니다. ● 표시는 내가 참여 인원에 들어 있는 일정입니다. 날짜 칸을 누르면 그날 일정을 보고 추가할 수 있습니다.' + (GCal.err ? ' <span style="color:var(--danger)">구글 동기화 오류: ' + esc(GCal.err) + '</span>' : '') + '</div>' +
       (!PREVIEW && canAct() ? '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button class="btn small" data-act="gset">구글 캘린더 연동 설정</button><button class="btn small" data-act="pimport" title="예전 민호 플래너/내 플래너 내보내기 파일(JSON)을 개인 일정(비밀)과 내 할 일로 가져옵니다">플래너 파일 가져오기</button></div>' : '');
     return h;
@@ -2502,7 +2547,7 @@ MOD.minutes = {
   presView(){
     const p = Minutes.pres(); const ed = canEdit('minutes');
     const nx = Minutes.nextPresenters();
-    let h = '<div class="grid2"><div class="card"><h3>🎤 다음 발표</h3>' + (nx.length ? '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">' + nx.map(n => '<div style="display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800">' + avatar(n, personColor(n)) + esc(n) + '</div>').join('') + '</div>' : '<div class="hint">발표 순서를 먼저 정하세요.</div>') +
+    let h = '<div class="grid2"><div class="card"><h3>다음 발표</h3>' + (nx.length ? '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">' + nx.map(n => '<div style="display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800">' + avatar(n, personColor(n)) + esc(n) + '</div>').join('') + '</div>' : '<div class="hint">발표 순서를 먼저 정하세요.</div>') +
       (ed && p.order.length ? '<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn primary small" data-act="advance">발표 완료 → 다음 차례로</button><button class="btn small" data-act="back">한 칸 되돌리기</button>' +
         '<label class="small muted" style="display:flex;align-items:center;gap:6px;margin-left:auto">한 번에 <select data-per>' + [1,2,3].map(n => opt(n, n + '명', p.per || 1)).join('') + '</select></label></div>' : '') +
       ((p.history || []).length ? '<h4 style="margin:16px 0 6px;font-size:13px;display:flex;align-items:center">발표 기록 <span class="muted small" style="font-weight:500;margin-left:6px">' + p.history.length + '건</span>' + (ed ? '<button class="btn small ghost-danger" data-act="hclear" style="margin-left:auto">전체 삭제</button>' : '') + '</h4><div class="list" style="max-height:320px;overflow:auto">' +
@@ -2558,18 +2603,18 @@ MOD.admin = {
     const a = S.app || {};
     const sw = (k, on, title, desc) => '<label class="chk" style="align-items:flex-start;gap:10px;padding:6px 0"><input type="checkbox" data-sys="' + k + '"' + (on ? ' checked' : '') + ' style="margin-top:3px"><span><b>' + title + '</b><div class="small muted" style="line-height:1.6;margin-top:2px">' + desc + '</div></span></label>';
     return '<div class="hint" style="margin-bottom:12px">이 화면은 관리자와 교수에게만 보이고, 여기 있는 설정은 서버 규칙으로도 관리자·교수만 바꿀 수 있습니다.</div>' +
-      '<div class="card" style="max-width:760px"><h3>🔒 삭제 잠금</h3>' +
+      '<div class="card" style="max-width:760px"><h3>삭제 잠금</h3>' +
         sw('lockDelete', lockDel(), '삭제는 관리자만 (본인이 만든 것은 본인도 가능)', '켜 두면 공지 · 연구실 일정 · 마감 · 성과 · 장비 · 소모품 · 링크 · 라이선스 · 시간표와 연구비 신청차수 · 내역을 <b>만든 사람과 관리자만</b> 지울 수 있습니다. 연구비 과제와 비목 카드, 시간표 학기는 관리자만 지울 수 있습니다. 추가 · 수정은 메뉴 권한대로 그대로 됩니다. 이 기능을 넣기 전에 만들어진 항목은 만든 사람 기록이 없어 관리자만 지울 수 있습니다.') +
         '<div class="small muted" style="margin-top:6px">수정 자체를 막고 싶은 메뉴는 [메뉴 권한] 탭에서 그 역할을 "보기"로 바꾸세요.</div></div>' +
       '<div class="card" style="max-width:760px"><h3>G 구글 캘린더 연동</h3><div class="small muted" style="line-height:1.7;margin-bottom:8px">클라이언트 ID를 한 번 넣어 두면 구성원이 각자 [연구실/개인 일정]에서 자기 구글 계정을 연결할 수 있습니다. 비밀값이 아니며, 구글 일정 내용은 각자 브라우저에서만 보입니다.</div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap"><input id="sysCid" style="flex:1;min-width:260px" value="' + esc(a.gcalClientId || '') + '" placeholder="1234567890-xxxx.apps.googleusercontent.com"><button class="btn primary" data-act="savecid">저장</button></div>' +
         '<div class="small muted" style="line-height:1.6;margin-top:8px">구글 클라우드 콘솔 → ① Google Calendar API 사용 설정 ② Google 인증 플랫폼 → 데이터 액세스에 <code>calendar.events</code> 추가 ③ 클라이언트 → 승인된 JavaScript 원본에 <code>' + esc(location.origin) + '</code> 추가 → 클라이언트 ID 복사</div></div>' +
-      '<div class="card" style="max-width:760px"><h3>🔔 푸시 알림 (휴대폰 · PC)</h3><div class="small muted" style="line-height:1.7;margin-bottom:8px">두 가지를 넣으면 구성원이 각자 위쪽 🔔 버튼에서 자기 기기의 알림을 켤 수 있습니다.</div>' +
+      '<div class="card" style="max-width:760px"><h3>푸시 알림 (휴대폰 · PC)</h3><div class="small muted" style="line-height:1.7;margin-bottom:8px">두 가지를 넣으면 구성원이 각자 위쪽 🔔 버튼에서 자기 기기의 알림을 켤 수 있습니다.</div>' +
         '<label class="fl" style="display:block;margin-bottom:4px">① 웹 푸시 키 (VAPID)</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="sysVapid" style="flex:1;min-width:260px" value="' + esc(a.fcmVapidKey || '') + '" placeholder="B로 시작하는 긴 문자열"><button class="btn primary" data-act="savevapid">저장</button></div>' +
         '<div class="small muted" style="line-height:1.6;margin:6px 0 12px">Firebase 콘솔 → 설정 → 프로젝트 설정 → 클라우드 메시징 → 웹 푸시 인증서 → [키 쌍 생성] → 키 복사</div>' +
         '<label class="fl" style="display:block;margin-bottom:4px">② 알림 서버 주소 (Apps Script 웹 앱 URL) ' + (a.pushHookUrl ? '<span class="chip ok">설정됨</span>' : '<span class="chip">없음</span>') + '</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="sysHook" style="flex:1;min-width:260px" value="' + esc(a.pushHookUrl || '') + '" placeholder="https://script.google.com/macros/s/…/exec"><button class="btn primary" data-act="savehook">저장</button></div>' +
         '<div class="small muted" style="line-height:1.6;margin-top:6px">함께 제공된 알림 서버 코드를 script.google.com 에 붙여넣고 [배포 → 새 배포 → 웹 앱]으로 배포하면 나오는 주소입니다. 공지 · 일정 등을 저장하면 이 주소로 알려 바로 알림을 보냅니다.</div></div>' +
-      '<div class="card" style="max-width:760px"><h3>📁 연구비 증빙 파일</h3>' +
+      '<div class="card" style="max-width:760px"><h3>연구비 증빙 파일</h3>' +
         sw('fundServerCopy', !!a.fundServerCopy, '증빙 파일을 서버에도 보관', '기본은 꺼짐 — 증빙은 연결한 공유폴더에만 저장합니다. 켜면 공유폴더가 없는 컴퓨터에서도 첨부를 열 수 있지만 Firebase 저장 용량을 씁니다.') + '</div>';
   },
   members(){
@@ -2579,7 +2624,7 @@ MOD.admin = {
     const rn = rosterNames();
     let h = '';
     if(pend.length){
-      h += '<div class="card" style="border-color:var(--accent-border)"><h3>👤 승인 대기 (' + pend.length + ')</h3><div class="list">' + pend.map(u =>
+      h += '<div class="card" style="border-color:var(--accent-border)"><h3>승인 대기 (' + pend.length + ')</h3><div class="list">' + pend.map(u =>
         '<div class="li">' + avatar(u.name, u.color, 'sm') + '<span class="t"><b>' + esc(u.name) + '</b> <span class="muted small">' + esc(u.email) + ' · ' + fmtTs(u.createdAt) + ' 신청</span></span>' +
         '<select data-aprole="' + u.id + '">' + ['grad','intern','viewer','prof'].concat(isRoot() ? ['admin'] : []).map(r => opt(r, ROLES[r], rn.includes(u.name) ? (roster().find(x => x.name === u.name).group === '학부생' ? 'intern' : 'grad') : 'intern')).join('') + '</select>' +
         '<button class="btn primary small" data-approve="' + u.id + '">승인</button><button class="btn small ghost-danger" data-reject="' + u.id + '">거절</button></div>').join('') + '</div>' +
@@ -2597,7 +2642,7 @@ MOD.admin = {
         '<td class="nowrap">' + (self ? '<span class="chip accent">나</span>' : '<button class="btn small" data-preview="' + u.id + '" title="이 사람에게 보이는 화면을 확인합니다">👁 미리보기</button> ' + (lockU ? '' : '<button class="btn small" data-revoke="' + u.id + '">접근 해제</button>')) + '</td></tr>';
     }
     h += '</tbody></table></div>';
-    h += '<div class="card"><h3>👁 화면 미리보기</h3><div class="small muted" style="margin-bottom:10px;line-height:1.7">다른 구성원에게 프로그램이 어떻게 보이는지 확인합니다. 메뉴·버튼·시간표 강조가 그 사람 기준으로 바뀌고, 미리보기 중에는 아무것도 저장되지 않습니다. 특정 사람의 화면은 위 표의 [👁 미리보기]를 누르세요. (다른 사람의 비밀 일정은 미리보기에서도 보이지 않습니다)</div>' +
+    h += '<div class="card"><h3>화면 미리보기</h3><div class="small muted" style="margin-bottom:10px;line-height:1.7">다른 구성원에게 프로그램이 어떻게 보이는지 확인합니다. 메뉴·버튼·시간표 강조가 그 사람 기준으로 바뀌고, 미리보기 중에는 아무것도 저장되지 않습니다. 특정 사람의 화면은 위 표의 [👁 미리보기]를 누르세요. (다른 사람의 비밀 일정은 미리보기에서도 보이지 않습니다)</div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap">' + ['prof','grad','intern','viewer'].map(r => '<button class="btn" data-prole="' + r + '">' + ROLES[r] + ' 화면 보기</button>').join('') + '</div></div>';
     h += '<div class="card"><h3>역할 안내</h3><div class="small" style="line-height:1.9">' +
       '<b>관리자</b> — 모든 메뉴 편집, 구성원 승인·역할 변경, 메뉴 권한 설정, 백업·복원<br>' +
@@ -2852,15 +2897,15 @@ MOD.backup = {
     if(this.snaps === null){ Backup.snapList().then(l => { this.snaps = l; if(ROUTE === 'admin' && MOD.admin.tab === 'backup') render(); }); }
     const a = S.app || {};
     const sm = Backup.summary(Backup.build());
-    let h = '<div class="grid2"><div class="card"><h3>💾 전체 백업 받기</h3><div class="small" style="line-height:1.8;margin-bottom:12px">모든 메뉴의 데이터를 JSON 파일 하나로 내려받습니다. <b>일주일에 한 번</b> 받아서 구글 드라이브·연구실 NAS 등 다른 곳에 보관하세요.<br>' +
+    let h = '<div class="grid2"><div class="card"><h3>전체 백업 받기</h3><div class="small" style="line-height:1.8;margin-bottom:12px">모든 메뉴의 데이터를 JSON 파일 하나로 내려받습니다. <b>일주일에 한 번</b> 받아서 구글 드라이브·연구실 NAS 등 다른 곳에 보관하세요.<br>' +
       '마지막 백업: <b>' + (a.lastBackupAt ? fmtTs(a.lastBackupAt) + ' (' + ago(a.lastBackupAt) + ', ' + esc(a.lastBackupBy || '') + ')' : '없음') + '</b></div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="dl">전체 백업 받기</button>' + (MODE === 'fire' ? '<button class="btn" data-act="dlf">첨부파일 포함해서 받기</button>' : '') + '</div>' +
       '<div class="hint" style="margin-top:10px">' + sm.map(([c, n]) => BACKUP_COLLS[c] + ' ' + n).join(' · ') + '</div>' +
       '<div class="hint" style="margin-top:6px">🔒 다른 사람의 비밀 일정은 관리자도 읽을 수 없으므로 백업에 포함되지 않습니다.</div></div>';
-    if(!isRoot()) h += '<div class="card"><h3>♻ 복원 · 불러오기</h3><div class="hint" style="line-height:1.7">🔒 백업 복원과 데이터 불러오기는 기존 데이터를 통째로 바꿀 수 있어 <b>관리자</b>만 할 수 있습니다. 백업 파일 받기는 여기서 할 수 있습니다.</div></div></div>';
-    else h += '<div class="card"><h3>♻ 복원 · 불러오기</h3><div class="small" style="line-height:1.8;margin-bottom:12px">아래 파일을 모두 받습니다.<br>• 이 프로그램의 <b>전체 백업 파일</b><br>• 함께 제공된 <b>연구실_초기데이터.json</b> (명단·2026-2학기 시간표·연구비)<br>• <b>기존 연구비 지급신청 프로그램</b>의 백업 JSON ([백업/복원] → 파일로 저장)</div>' +
+    if(!isRoot()) h += '<div class="card"><h3>복원 · 불러오기</h3><div class="hint" style="line-height:1.7">🔒 백업 복원과 데이터 불러오기는 기존 데이터를 통째로 바꿀 수 있어 <b>관리자</b>만 할 수 있습니다. 백업 파일 받기는 여기서 할 수 있습니다.</div></div></div>';
+    else h += '<div class="card"><h3>복원 · 불러오기</h3><div class="small" style="line-height:1.8;margin-bottom:12px">아래 파일을 모두 받습니다.<br>• 이 프로그램의 <b>전체 백업 파일</b><br>• 함께 제공된 <b>연구실_초기데이터.json</b> (명단·2026-2학기 시간표·연구비)<br>• <b>기존 연구비 지급신청 프로그램</b>의 백업 JSON ([백업/복원] → 파일로 저장)</div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="restore">파일 선택…</button><button class="btn" data-act="paste">붙여넣기로 불러오기</button></div></div></div>';
-    h += '<div class="card"><h3>🕘 자동 스냅샷 (이 브라우저)</h3><div class="small muted" style="margin-bottom:10px">관리자가 접속하면 하루 한 번 이 브라우저에 자동 저장됩니다 (최근 14개). 브라우저 데이터를 지우면 함께 사라지므로 [전체 백업 받기]를 대신하지는 않습니다.</div>' +
+    h += '<div class="card"><h3>자동 스냅샷 (이 브라우저)</h3><div class="small muted" style="margin-bottom:10px">관리자가 접속하면 하루 한 번 이 브라우저에 자동 저장됩니다 (최근 14개). 브라우저 데이터를 지우면 함께 사라지므로 [전체 백업 받기]를 대신하지는 않습니다.</div>' +
       (this.snaps === null ? '<div class="hint">불러오는 중…</div>' : this.snaps.length ? '<div class="list">' + this.snaps.map(s => '<div class="li"><b>' + esc(s.key.replace('demo_', '(체험) ')) + '</b><span class="s">' + Math.round(s.size / 1024) + 'KB</span><span style="flex:1"></span>' +
         '<button class="btn small" data-snapdl="' + esc(s.key) + '">받기</button>' + (isRoot() ? '<button class="btn small" data-snaprs="' + esc(s.key) + '">이 시점으로 복원…</button>' : '') + '</div>').join('') + '</div>' : '<div class="hint">아직 스냅샷이 없습니다.</div>') +
       '<div style="margin-top:10px"><button class="btn small" data-act="snapnow">지금 스냅샷 저장</button></div></div>';
@@ -3223,7 +3268,7 @@ const Fund = (() => {
         state.projects.map(p => '<button class="pchip' + (ui.view === p.id ? ' on' : '') + '" data-fview="' + p.id + '">' + esc(p.short || p.name) + '</button>').join('') +
         '<button class="pchip' + (ui.view === 'readme' ? ' on' : '') + '" data-fview="readme">사용 안내</button></div></div>';
       if(!canEditF()) h += '<div class="ro-note">👀 열람 전용입니다. 편집은 관리자가 권한을 준 구성원만 할 수 있습니다.</div>';
-      else if(FS_OK && !attachRoot && ui.view !== 'readme') h += '<div class="alert warn">📁 ' + (attachPendingRoot ? '이 컴퓨터에 연결해 둔 증빙 폴더가 있습니다. 브라우저 권한만 다시 확인하면 됩니다.' : '이 컴퓨터에 <b>증빙 공유폴더</b>가 연결되지 않았습니다. 한 번 연결하면 증빙 파일이 과제·구분·차수·비목 폴더로 자동 저장됩니다.') +
+      else if(FS_OK && !attachRoot && ui.view !== 'readme') h += '<div class="alert warn">' + (attachPendingRoot ? '이 컴퓨터에 연결해 둔 증빙 폴더가 있습니다. 브라우저 권한만 다시 확인하면 됩니다.' : '이 컴퓨터에 <b>증빙 공유폴더</b>가 연결되지 않았습니다. 한 번 연결하면 증빙 파일이 과제·구분·차수·비목 폴더로 자동 저장됩니다.') +
         '<button class="btn small primary" data-act="' + (attachPendingRoot ? 'refolder' : 'folder') + '">' + (attachPendingRoot ? '다시 연결' : '폴더 연결') + '</button></div>';
       if(!state.projects.length && ui.view !== 'readme'){
         h += '<div class="empty">등록된 과제가 없습니다.' + (isRoot() ? '<div style="margin-top:12px;display:flex;gap:8px;justify-content:center"><button class="btn primary" data-go="backup">기존 프로그램 데이터 / 초기 데이터 가져오기</button>' + (canEditF() ? '<button class="btn" data-act="addProject">＋ 과제 직접 추가</button>' : '') + '</div>' : '') + '</div>';
@@ -4630,7 +4675,7 @@ const Ach = {
    (목록 / 달력 / 할 일 세 화면. 연구실 일정은 읽기 전용으로 함께 표시)
    ================================================================= */
 const PL_CATS = [['research','연구','#3a8de0'],['work','실무','#d9619e'],['lab','실험실','#14a3b8'],['class','강의','#8a6fe0'],['meeting','회의','#f0a030'],['personal','개인','#2aa36f'],['etc','기타','#8b9ab0']];
-const PL_LAB = '#4f46e5';
+const PL_LAB = '#0b4a80';
 const Planner = {
   ui: (() => { const d = { view:'list', cat:'all', q:'', hideDone:false, hidePersonal:false, showLab:true, sel:null, cal: todayStr().slice(0, 7) }; try{ Object.assign(d, JSON.parse(localStorage.getItem('labhub-planner-ui') || '{}')); }catch(e){} d.q = ''; return d; })(),
   saveUi(){ try{ localStorage.setItem('labhub-planner-ui', JSON.stringify(this.ui)); }catch(e){} },
@@ -5219,7 +5264,7 @@ const Push = {
     this.setLocal(''); if(!quiet){ toast('이 기기의 알림을 껐습니다'); scheduleRender(); }
   },
   async test(){
-    try{ const reg = await this.register(); if(reg && Notification.permission === 'granted') await reg.showNotification('연구실 관리', { body:'알림이 이렇게 표시됩니다.', icon:'icon-192.png', badge:'badge-72.png', tag:'test', data:{ url:'./' } }); else toast('먼저 알림을 켜 주세요', true); }
+    try{ const reg = await this.register(); if(reg && Notification.permission === 'granted') await reg.showNotification('첨단 메카트로닉스 실험실', { body:'알림이 이렇게 표시됩니다.', icon:'icon-192.png', badge:'badge-72.png', tag:'test', data:{ url:'./' } }); else toast('먼저 알림을 켜 주세요', true); }
     catch(e){ toast('테스트 알림을 띄우지 못했습니다: ' + (e.message || e), true); }
   },
   /* 로그아웃하면 이 기기로는 더 이상 이 계정의 알림이 오지 않게 함 */
@@ -5264,12 +5309,12 @@ const Push = {
     const step = (t) => '<div class="alert info" style="line-height:1.8">' + t + '</div>';
     let h = '';
     /* 1) 앱으로 설치 */
-    h += '<h4 style="margin:0 0 6px">📱 앱처럼 설치하기</h4>';
+    h += '<h4 style="margin:0 0 6px">앱처럼 설치하기</h4>';
     if(sa) h += '<div class="hint">✅ 지금 설치된 앱으로 실행 중입니다.</div>';
-    else if(ios) h += step('<b>iPhone · iPad</b> (Safari에서)<br>① 아래쪽 <b>공유</b> 버튼(네모에 화살표)을 누릅니다.<br>② <b>홈 화면에 추가</b>를 누르고 추가합니다.<br>③ 홈 화면에 생긴 <b>연구실</b> 아이콘으로 다시 열어 로그인합니다.<br><span class="muted">iPhone은 이렇게 홈 화면에 추가한 앱에서만 알림을 받을 수 있습니다 (iOS 16.4 이상).</span>');
+    else if(ios) h += step('<b>iPhone · iPad</b> (Safari에서)<br>① 아래쪽 <b>공유</b> 버튼(네모에 화살표)을 누릅니다.<br>② <b>홈 화면에 추가</b>를 누르고 추가합니다.<br>③ 홈 화면에 생긴 <b>AML</b> 아이콘으로 다시 열어 로그인합니다.<br><span class="muted">iPhone은 이렇게 홈 화면에 추가한 앱에서만 알림을 받을 수 있습니다 (iOS 16.4 이상).</span>');
     else h += '<div class="hint" style="line-height:1.8">' + (this.installEvt ? '' : '<b>Android</b>: Chrome 메뉴(⋮) → <b>홈 화면에 추가</b> 또는 <b>앱 설치</b>.<br><b>PC</b>: 주소창 오른쪽의 설치 아이콘을 누르면 창으로 따로 열 수 있습니다. ') + '설치하지 않아도 이 브라우저에서 알림을 받을 수 있습니다.</div>' + (this.installEvt ? '<div style="margin-top:8px"><button class="btn" id="pInstall">앱으로 설치</button></div>' : '');
     /* 2) 알림 */
-    h += '<h4 style="margin:18px 0 6px">🔔 이 기기에서 알림 받기</h4>';
+    h += '<h4 style="margin:18px 0 6px">이 기기에서 알림 받기</h4>';
     if(MODE !== 'fire') h += '<div class="hint">체험 모드에서는 알림을 쓸 수 없습니다.</div>';
     else if(PREVIEW) h += '<div class="hint">미리보기 중에는 설정할 수 없습니다.</div>';
     else if(!key) h += '<div class="alert info">' + (isAdmin() ? '알림 키가 아직 없습니다. [관리자 설정 → 잠금 · 연동]의 "푸시 알림"에 웹 푸시 키를 넣어 주세요.' : '관리자가 알림을 아직 설정하지 않았습니다.') + '</div>';
