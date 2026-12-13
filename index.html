@@ -378,6 +378,26 @@
   .cal-head div:first-child,.cal-day.sun .dn{color:#dc2626}
   .cal-head div:last-child,.cal-day.sat .dn{color:#2563eb}
   .cal-grid{display:grid;grid-template-columns:repeat(7,1fr)}
+  .wk-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+  .wk-col{border-right:1px solid #eef0f5;min-height:340px;cursor:pointer;min-width:0;display:flex;flex-direction:column}
+  .wk-col:last-child{border-right:none}
+  .wk-col:hover{background:#fafbff}
+  .wk-col.today{background:#f6f7ff}
+  .wk-h{padding:9px 8px 8px;border-bottom:1px solid var(--border);background:#fafbfe;text-align:center;font-size:12px;font-weight:700;color:var(--muted)}
+  .wk-h b{display:block;font-size:19px;color:var(--ink, #1d2033);letter-spacing:-.02em;line-height:1.3}
+  .wk-col.sun .wk-h, .wk-col.sun .wk-h b{color:#dc2626} .wk-col.sat .wk-h, .wk-col.sat .wk-h b{color:#2563eb}
+  .wk-col.today .wk-h b{display:block;width:fit-content;margin:2px auto 0;background:var(--accent);color:#fff !important;border-radius:9px;padding:0 9px}
+  .wk-h .hol{display:block;font-size:10.5px;color:#dc2626;font-weight:600}
+  .wk-b{padding:6px 5px 10px;display:flex;flex-direction:column;gap:5px;flex:1}
+  .wk-item{border-left:3px solid transparent;border-radius:7px;padding:5px 7px 6px;font-size:12px;line-height:1.4;color:#22263a;cursor:pointer;min-width:0}
+  .wk-item:hover{filter:brightness(.96)}
+  .wk-item .wt{font-size:11px;font-weight:700;opacity:.8}
+  .wk-item .wn{font-weight:700;overflow-wrap:anywhere}
+  .wk-item .ww{font-size:11px;opacity:.75;overflow-wrap:anywhere}
+  .wk-item.lab{color:#fff;box-shadow:0 1px 2px rgba(20,22,40,.18)}
+  .wk-item.done{opacity:.5;text-decoration:line-through}
+  .wk-empty{color:#c3c7d6;font-size:11.5px;text-align:center;padding-top:14px}
+  @media (max-width:760px){ .wk-grid{grid-template-columns:1fr} .wk-col{min-height:0;border-right:none;border-bottom:1px solid #eef0f5;flex-direction:row} .wk-h{width:64px;flex-shrink:0;border-bottom:none;border-right:1px solid var(--border)} .wk-empty{padding:8px 0;text-align:left} }
   .cal-day{min-height:108px;border-right:1px solid #eef0f5;border-bottom:1px solid #eef0f5;padding:5px 5px 6px;cursor:pointer;transition:background .1s;min-width:0}
   .cal-day:nth-child(7n){border-right:none}
   .cal-day:hover{background:#fafbff}
@@ -643,7 +663,7 @@
 const FIREBASE_CONFIG = { apiKey: "AIzaSyD21dnh8GrazqmNvQPXLrOCOLqs4j9o4tg", authDomain: "aml-mag.firebaseapp.com", projectId: "aml-mag", storageBucket: "aml-mag.firebasestorage.app", messagingSenderId: "1051520639327", appId: "1:1051520639327:web:df6b9f48250082c66e56ea", measurementId: "G-XY3QST8EHJ" };
 /* ▲▲▲ ───────────────────────────────────────────────────────────────── ▲▲▲ */
 
-const APP_VERSION = '2.7';
+const APP_VERSION = '2.8';
 const SDK_BASE = window.LABHUB_SDK_BASE || 'https://www.gstatic.com/firebasejs/10.12.2/';
 const LS_MODE = 'labhub-mode';
 const LS_FBCFG = 'labhub-fbconfig';
@@ -1613,6 +1633,16 @@ const LAB_CATS = { '랩미팅':'#4f46e5', '세미나':'#0891b2', '행사':'#db27
 const PERSONAL_CATS = ['약속','수업','회의','연구','실무','실험실','출장','휴가','개인','기타'];
 const Cal = {
   month: todayStr().slice(0, 7),
+  view: (() => { try{ return localStorage.getItem('labhub-calview') === 'week' ? 'week' : 'month'; }catch(e){ return 'month'; } })(),
+  week: null,                                               /* 주 보기의 시작일(일요일) */
+  weekStart(d){ return addDays(d, -parseYmd(d).getDay()); },
+  wchip(o){
+    const attr = o.kind === 'event' ? 'data-evid="' + o.ev.id + '"' : o.kind === 'dl' ? 'data-dl="' + o.dl.id + '"' : o.kind === 'pl' ? 'data-pl="' + o.pl.id + '"' : 'data-go="equipment"';
+    const lab = o.kind === 'event' && o.ev.type === 'lab';
+    return '<div class="wk-item' + (lab ? ' lab' : '') + (o.done ? ' done' : '') + '" ' + attr + ' style="' + (lab ? 'background:' + o.color + ';border-left-color:' + o.color : 'background:' + o.color + '1c;border-left-color:' + o.color) + '">' +
+      '<div class="wt">' + esc(o.timeLabel) + '</div><div class="wn">' + (o.mine ? '● ' : '') + esc(o.title) + '</div>' +
+      (o.who && o.who.length ? '<div class="ww">' + esc(this.whoShort(o.who)) + '</div>' : '') + (o.kind === 'event' && o.ev.location ? '<div class="ww">📍 ' + esc(o.ev.location) + '</div>' : '') + '</div>';
+  },
   f: (() => { try{ return Object.assign({ lab:true, shared:true, mine:true, dl:true, resv:false, pl:true, g:true }, JSON.parse(localStorage.getItem('labhub-calf') || '{}')); }catch(e){ return { lab:true, shared:true, mine:true, dl:true, resv:false, pl:true }; } })(),
   saveF(){ try{ localStorage.setItem('labhub-calf', JSON.stringify(this.f)); }catch(e){} },
   occ(ev, from, to){
@@ -1685,9 +1715,10 @@ const Cal = {
     if(this.f.onlyMe && !(ev.type === 'personal') && !(ev.attendees || []).includes(ME.name)){ this.f.onlyMe = false; notes.push("'내가 참여하는 것만' 필터를 껐습니다"); }
     if(notes.length) this.saveF();
     const [y, m] = this.month.split('-').map(Number); const first = new Date(y, m - 1, 1);
-    const gs = addDays(ymd(first), -first.getDay()), ge = addDays(gs, 41);
+    const wkv = this.view === 'week'; if(wkv && !this.week) this.week = this.weekStart(todayStr());
+    const gs = wkv ? this.week : addDays(ymd(first), -first.getDay()), ge = wkv ? addDays(gs, 6) : addDays(gs, 41);
     const s = ev.start, e = ev.end || ev.start; const shown = ev.repeat === 'weekly' ? (s <= ge && (!ev.repeatUntil || ev.repeatUntil >= gs)) : (s <= ge && e >= gs);
-    if(!shown && ROUTE === 'calendar'){ this.month = s.slice(0, 7); notes.unshift(Number(s.slice(0, 4)) + '년 ' + Number(s.slice(5, 7)) + '월 달력으로 이동했습니다'); }
+    if(!shown && ROUTE === 'calendar'){ this.month = s.slice(0, 7); if(wkv) this.week = this.weekStart(s); notes.unshift(wkv ? '그 주로 이동했습니다' : Number(s.slice(0, 4)) + '년 ' + Number(s.slice(5, 7)) + '월 달력으로 이동했습니다'); }
     const d = parseYmd(s);
     toast((d.getMonth() + 1) + '월 ' + d.getDate() + '일 일정을 ' + (isNew ? '추가' : '저장') + '했습니다' + (notes.length ? ' — ' + notes.join(', ') : ''));
     if(ROUTE === 'calendar') setTimeout(render, 60);
@@ -1783,9 +1814,24 @@ MOD.calendar = {
     const map = Cal.byDay(start, end, false);
     const t = todayStr();
     const F = [['lab','연구실 일정'],['mine','내 개인 일정'],['shared','구성원 공유 일정'],['pl','☑ 내 할 일']].concat(GCal.on() ? [['g','G 구글 캘린더']] : []).concat([['dl','마감'],['resv','장비 예약'],['onlyMe','● 내가 참여하는 것만']]);
-    let h = '<div class="toolbar"><button class="btn small" data-act="prev">‹</button><button class="btn small" data-act="today">오늘</button><button class="btn small" data-act="next">›</button>' +
-      '<b style="font-size:16px;margin:0 6px">' + y + '년 ' + m + '월</b><span class="sp"></span><div class="cal-legend">' +
+    const wk = Cal.view === 'week'; if(wk && !Cal.week) Cal.week = Cal.weekStart(t);
+    const ws = wk ? Cal.week : null, we = wk ? addDays(ws, 6) : null;
+    const wLabel = () => { const a = parseYmd(ws), b = parseYmd(we); return a.getFullYear() + '년 ' + (a.getMonth() + 1) + '월 ' + a.getDate() + '일 ~ ' + (b.getMonth() !== a.getMonth() ? (b.getMonth() + 1) + '월 ' : '') + b.getDate() + '일'; };
+    let h = '<div class="toolbar"><div class="seg"><button data-cview="month" class="' + (wk ? '' : 'on') + '">월</button><button data-cview="week" class="' + (wk ? 'on' : '') + '">주</button></div>' +
+      '<button class="btn small" data-act="prev">‹</button><button class="btn small" data-act="today">' + (wk ? '이번 주' : '오늘') + '</button><button class="btn small" data-act="next">›</button>' +
+      '<b style="font-size:16px;margin:0 6px">' + (wk ? wLabel() : y + '년 ' + m + '월') + '</b><span class="sp"></span><div class="cal-legend">' +
       F.map(([k, l]) => '<span class="chip sel' + (Cal.f[k] ? ' on' : '') + '" data-f="' + k + '">' + l + '</span>').join('') + '</div></div>';
+    if(wk){
+      const wmap = Cal.byDay(ws, we, false);
+      h += '<div class="cal"><div class="wk-grid">';
+      for(let i = 0; i < 7; i++){
+        const d = addDays(ws, i); const dd = parseYmd(d); const items = wmap[d] || [];
+        h += '<div class="wk-col' + (d === t ? ' today' : '') + (i === 0 || HOLIDAYS[d] ? ' sun' : '') + (i === 6 ? ' sat' : '') + '" data-day="' + d + '"><div class="wk-h">' + DOW[i] + '<b>' + dd.getDate() + '</b>' + (HOLIDAYS[d] ? '<span class="hol">' + HOLIDAYS[d] + '</span>' : '') + '</div>' +
+          '<div class="wk-b">' + (items.length ? items.map(o => Cal.wchip(o)).join('') : '<div class="wk-empty">–</div>') + '</div></div>';
+      }
+      h += '</div></div>';
+    }
+    else{
     h += '<div class="cal"><div class="cal-head">' + DOW.map(d => '<div>' + d + '</div>').join('') + '</div><div class="cal-grid">';
     for(let i = 0; i < 42; i++){
       const d = addDays(start, i); const dd = parseYmd(d);
@@ -1795,6 +1841,7 @@ MOD.calendar = {
         items.slice(0, 4).map(o => Cal.chip(o)).join('') + (items.length > 4 ? '<span class="ev more">+' + (items.length - 4) + '개 더</span>' : '') + '</div>';
     }
     h += '</div></div>';
+    }
     /* 다가오는 일정 */
     const up = Cal.byDay(t, addDays(t, 13), false);
     const days = Object.keys(up).sort();
@@ -1809,6 +1856,14 @@ MOD.calendar = {
   },
   onclick(e){
     const pa = e.target.closest('[data-padd]'); if(pa) return Planner.edit(null, null, 'todo');
+    const cv = e.target.closest('[data-cview]');
+    if(cv){
+      Cal.view = cv.dataset.cview === 'week' ? 'week' : 'month'; try{ localStorage.setItem('labhub-calview', Cal.view); }catch(err){}
+      const t0 = todayStr();
+      if(Cal.view === 'week') Cal.week = Cal.weekStart(Cal.month === t0.slice(0, 7) ? t0 : Cal.month + '-01');      /* 보던 달의 첫 주(이번 달이면 이번 주) */
+      else if(Cal.week) Cal.month = addDays(Cal.week, 3).slice(0, 7);
+      return render();
+    }
     const row = e.target.closest('.pl-item');
     if(row){
       const it = S.planner[row.dataset.pid]; if(!it) return;
@@ -1823,6 +1878,10 @@ MOD.calendar = {
       if(act === 'gset') return GCal.modal();
       if(act === 'gsync') return GCal.on() && GCal.clientId() ? GCal.sync(true) : GCal.modal();
       if(act === 'pimport') return pickJSONFile().then(o => Planner.importData(o)).catch(err => toast(err.message, true));
+      if(Cal.view === 'week' && (act === 'prev' || act === 'next' || act === 'today')){
+        Cal.week = act === 'today' ? Cal.weekStart(todayStr()) : addDays(Cal.week || Cal.weekStart(todayStr()), act === 'prev' ? -7 : 7);
+        Cal.month = addDays(Cal.week, 3).slice(0, 7); return render();
+      }
       const [y, m] = Cal.month.split('-').map(Number);
       if(act === 'prev') Cal.month = ymd(new Date(y, m - 2, 1)).slice(0, 7);
       if(act === 'next') Cal.month = ymd(new Date(y, m, 1)).slice(0, 7);
