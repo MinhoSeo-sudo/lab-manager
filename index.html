@@ -378,6 +378,42 @@
   .cal-head div:first-child,.cal-day.sun .dn{color:#dc2626}
   .cal-head div:last-child,.cal-day.sat .dn{color:#2563eb}
   .cal-grid{display:grid;grid-template-columns:repeat(7,1fr)}
+  .chat{display:grid;grid-template-columns:270px minmax(0,1fr);height:calc(100vh - 150px);height:calc(100dvh - 150px);min-height:380px;background:#fff;border:1px solid var(--border);border-radius:16px;overflow:hidden}
+  .chat-side{border-right:1px solid var(--border);display:flex;flex-direction:column;min-height:0;background:#fafbfe}
+  .chat-side .top{padding:12px;border-bottom:1px solid var(--border)}
+  .chat-rooms{overflow-y:auto;flex:1}
+  .chat-room{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:11px 12px;border:none;border-bottom:1px solid #eef0f5;background:none;cursor:pointer;font:inherit;color:inherit}
+  .chat-room:hover{background:#f1f3fb} .chat-room.on{background:var(--accent-soft)}
+  .chat-room .ri{flex:1;min-width:0} .chat-room .rn{font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chat-room .rl{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  .chat-room .rt{font-size:10.5px;color:var(--muted);text-align:right;flex-shrink:0}
+  .chat-room .ru{display:inline-block;background:var(--danger);color:#fff;border-radius:999px;font-size:10.5px;font-weight:700;padding:1px 7px;margin-top:4px}
+  .chat-ic{width:36px;height:36px;border-radius:12px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0}
+  .chat-ic.g{background:#0d9488}
+  .chat-main{display:flex;flex-direction:column;min-width:0;min-height:0}
+  .chat-head{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:center}
+  .chat-head b{font-size:15px} .chat-head .sub{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chat-back{display:none}
+  .chat-msgs{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:6px;background:#f6f7fb}
+  .chat-day{align-self:center;font-size:11px;color:var(--muted);background:#e9ebf3;border-radius:999px;padding:2px 12px;margin:8px 0 4px}
+  .chat-m{display:flex;gap:8px;max-width:78%;align-items:flex-end}
+  .chat-m.me{align-self:flex-end;flex-direction:row-reverse}
+  .chat-m .who{font-size:11.5px;font-weight:700;color:var(--muted);margin:0 0 3px 2px}
+  .chat-m .bub{background:#fff;border:1px solid var(--border);border-radius:14px;padding:8px 12px;font-size:13.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+  .chat-m.me .bub{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .chat-m .tm{font-size:10.5px;color:var(--muted);white-space:nowrap;flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+  .chat-m .del{border:none;background:none;color:#b6bacb;cursor:pointer;font-size:11px;padding:0;visibility:hidden}
+  .chat-m:hover .del{visibility:visible} .chat-m .del:hover{color:var(--danger)}
+  .chat-empty{margin:auto;color:var(--muted);font-size:13px;text-align:center;line-height:1.8}
+  .chat-in{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--border);align-items:flex-end;background:#fff}
+  .chat-in textarea{flex:1;resize:none;min-height:40px;max-height:120px;border:1px solid var(--border);border-radius:12px;padding:9px 12px;font:inherit;font-size:14px;line-height:1.45}
+  .chat-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;max-height:320px;overflow-y:auto}
+  .chat-pick label{display:flex;gap:8px;align-items:center;border:1px solid var(--border);border-radius:10px;padding:8px 10px;cursor:pointer;font-size:13px}
+  @media (max-width:760px){
+    .chat{grid-template-columns:1fr;height:calc(100vh - 128px);height:calc(100dvh - 128px);border-radius:12px}
+    .chat.in-room .chat-side{display:none} .chat:not(.in-room) .chat-main{display:none}
+    .chat-back{display:inline-flex} .chat-m{max-width:88%} .chat-m .del{visibility:visible}
+  }
   .wk-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
   .wk-col{border-right:1px solid #eef0f5;min-height:340px;cursor:pointer;min-width:0;display:flex;flex-direction:column}
   .wk-col:last-child{border-right:none}
@@ -663,7 +699,7 @@
 const FIREBASE_CONFIG = { apiKey: "AIzaSyD21dnh8GrazqmNvQPXLrOCOLqs4j9o4tg", authDomain: "aml-mag.firebaseapp.com", projectId: "aml-mag", storageBucket: "aml-mag.firebasestorage.app", messagingSenderId: "1051520639327", appId: "1:1051520639327:web:df6b9f48250082c66e56ea", measurementId: "G-XY3QST8EHJ" };
 /* ▲▲▲ ───────────────────────────────────────────────────────────────── ▲▲▲ */
 
-const APP_VERSION = '2.8';
+const APP_VERSION = '2.9';
 const SDK_BASE = window.LABHUB_SDK_BASE || 'https://www.gstatic.com/firebasejs/10.12.2/';
 const LS_MODE = 'labhub-mode';
 const LS_FBCFG = 'labhub-fbconfig';
@@ -781,6 +817,7 @@ const ICON = {
   admin:'<circle cx="6" cy="5.3" r="2.4"/><path d="M1.8 13.5c.4-2.4 2.1-3.8 4.2-3.8s3.8 1.4 4.2 3.8M11 3.2a2.2 2.2 0 0 1 0 4.2M12.2 9.9c1.3.5 2 1.7 2.2 3.6"/>',
   backup:'<path d="M3 4.5C3 3.1 5.2 2 8 2s5 1.1 5 2.5S10.8 7 8 7 3 5.9 3 4.5z"/><path d="M3 4.5v7C3 12.9 5.2 14 8 14s5-1.1 5-2.5v-7M3 8c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5"/>',
   suggest:'<path d="M2.5 3.5h11v7.5H7l-3 2.5V11H2.5z"/><path d="M5.5 6.3h5M5.5 8.3h3"/>',
+  chat:'<path d="M2 3h8.5v6H6l-2.5 2V9H2z"/><path d="M12 6h2v5.5h-1.3v1.8L10.5 11.5H7.5"/>',
   contacts:'<path d="M3.5 2.5h9v11h-9z"/><circle cx="8" cy="6.6" r="1.6"/><path d="M5.6 11c.4-1.4 1.3-2 2.4-2s2 .6 2.4 2"/>',
   planner:'<path d="M3 2.5h10v11H3z"/><path d="M5.5 6l1.2 1.2L9 5M5.5 10.2h5"/>',
   guide:'<path d="M8 3.4C6.7 2.3 4.9 2 2.6 2v11.2c2.3 0 4.1.3 5.4 1.4 1.3-1.1 3.1-1.4 5.4-1.4V2c-2.3 0-4.1.3-5.4 1.4zM8 3.4v11.2"/>'
@@ -792,6 +829,7 @@ const MENUS = [
   { key:'calendar',  label:'연구실/개인 일정',   group:'연구실' },
   { key:'timetable', label:'시간표',        group:'연구실' },
   { key:'minutes',   label:'발표 순서',     group:'연구실' },
+  { key:'chat',      label:'메신저',        group:'연구실', fixed:true },
   { key:'suggest',   label:'건의사항',      group:'연구실' },
   { key:'contacts',  label:'연락처·링크',    group:'연구실' },
   { key:'fund',      label:'연구비 지급신청', group:'연구 관리' },
@@ -880,7 +918,7 @@ function makeDemoBackend(){
   const save = () => { clearTimeout(saveT); saveT = setTimeout(() => {
     try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){ toast('브라우저 저장 공간이 부족합니다 — 백업 후 정리하세요', true); }
   }, 120); };
-  const match = (w, d) => !w || (w[1] === '==' ? d[w[0]] === w[2] : true);
+  const match = (w, d) => !w || (w[1] === '==' ? d[w[0]] === w[2] : w[1] === 'array-contains' ? Array.isArray(d[w[0]]) && d[w[0]].includes(w[2]) : true);
   function notify(coll, id, before, after){
     for(const l of ls){
       if(l.coll !== coll) continue;
@@ -1052,7 +1090,14 @@ function isTyping(){
 function scheduleRender(){
   if(!ME || $('#appLayout').hidden) return;
   clearTimeout(renderT);
-  renderT = setTimeout(() => { if(isTyping()){ renderPending = true; return; } render(); }, 40);
+  renderT = setTimeout(() => {
+    if(isTyping()){
+      /* 메신저에서 글을 쓰는 중이면 입력칸은 그대로 두고 목록·메시지만 갱신 */
+      if(APP_STARTED && ROUTE === 'chat' && document.activeElement && document.activeElement.id === 'chatText' && MOD.chat.soft()){ renderNav(); MOD.chat.after(); return; }
+      renderPending = true; return;
+    }
+    render();
+  }, 40);
 }
 document.addEventListener('focusout', () => setTimeout(() => { if(renderPending && !isTyping()){ renderPending = false; render(); } }, 120));
 
@@ -1332,12 +1377,13 @@ function startApp(){
   sub('users', () => BE.watchColl('users', collInto(S.users)));
   sub('pushSub', () => BE.watchDoc('pushSubs', ME.uid, d => { Push.doc = d; scheduleRender(); }));
   Push.start();
+  Chat.start();
   sub('planner', () => BE.watchColl('planner', collInto(S.planner, () => Planner.migrate()), ['uid', '==', ME.uid]));   /* 내 플래너: 본인 것만 내려받음 */
   setRouteFromHash(); render();
   if(isAdmin()) setTimeout(() => Backup.autoSnapshot(), 8000);
 }
 function teardownApp(){
-  APP_STARTED = false; unsubAll(); permSig = '';
+  APP_STARTED = false; unsubAll(); permSig = ''; Chat.reset();
   for(const k of ['users','notices','events','timetables','deadlines','minutes','fundProjects','fundBatches','equipment','reservations','supplies','purchases','suggestions','achievements','noticeComments','planner','directory']) for(const id in S[k]) delete S[k][id];
   for(const k in evShared) delete evShared[k]; for(const k in evMine) delete evMine[k];
   S.app = null; S.presentation = null; S.appLoaded = false;
@@ -1358,6 +1404,7 @@ function setRouteFromHash(){ let r = location.hash.replace(/^#\/?/, '').split('/
 window.addEventListener('hashchange', () => { if(!APP_STARTED) return; setRouteFromHash(); render(); });
 function navBadge(k){
   if(k === 'notices') return vals(S.notices).filter(n => !(n.readBy || []).includes(ME.uid)).length;
+  if(k === 'chat') return Chat.unreadTotal();
   if(k === 'admin') return vals(S.users).filter(u => u.role === 'pending').length;
   if(k === 'suggest' && canEdit('suggest')) return vals(S.suggestions).filter(x => x.status === '접수').length;
   if(k === 'equipment' && canEdit('equipment')) return vals(S.purchases).filter(p => p.status === '요청').length;
@@ -1397,7 +1444,7 @@ function render(){
   $('#pageTitle').textContent = (M.title && M.title()) || MENU_BY[ROUTE].label;
   $('#hdrExtra').innerHTML = M.hdr ? M.hdr() : '';
   const same = lastRenderedRoute === ROUTE, y = window.scrollY;
-  $('#view').innerHTML = M.render();
+  if(!(same && M.soft && M.soft())) $('#view').innerHTML = M.render();
   if(M.after) M.after();
   window.scrollTo(0, same ? y : 0);
   lastRenderedRoute = ROUTE;
@@ -4166,6 +4213,19 @@ service cloud.firestore {
         && request.resource.data.kind == 'contact' && mine());
       allow delete: if (dirEdit() && (isAdmin() || !lockDel() || ownDoc())) || (canAct() && id == 'c_' + request.auth.uid);
     }
+    // 메신저: 전체 대화방(all)은 구성원 모두, 지정 대화는 참여자(members)만 읽음. 관리자도 남의 지정 대화는 못 봄. 수정 불가, 삭제는 보낸 사람(전체방은 관리자도)
+    match /chatMsgs/{id} {
+      allow read: if isMember() && (resource.data.all == true || request.auth.uid in resource.data.members);
+      allow create: if canAct() && mine() && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 2000
+        && request.resource.data.members is list && request.resource.data.members.size() <= 20
+        && ((request.resource.data.all == true && request.resource.data.members.size() == 0)
+          || (request.resource.data.all == false && request.resource.data.members.size() >= 2 && request.auth.uid in request.resource.data.members));
+      allow delete: if isMember() && (resource.data.uid == request.auth.uid || (isAdmin() && resource.data.all == true));
+    }
+    // 메신저 읽음 표시: 본인만
+    match /chatRead/{uid} {
+      allow read, write: if isMember() && request.auth.uid == uid;
+    }
     // 건의사항: 누구나 작성·공감, 답변과 상태 변경은 편집 권한자
     match /suggestions/{id} {
       allow read: if canView('suggest');
@@ -4342,6 +4402,127 @@ const Suggest = {
         ed ? { label:'답변 저장', cls:'primary', onClick: (m) => { const f = readForm(m.el); const p = { status: f.status, reply: f.reply }; if(f.reply !== (x.reply || '')){ p.replyBy = ME.name; p.replyAt = Date.now(); } dbUpdate('suggestions', id, p); } } : null ] });
   }
 };
+/* ================= 메신저 =================
+   - chatMsgs/{id}: { chat, all, members[], uid, name, text, at }
+       전체 대화방: chat='all', all=true, members=[]   → 구성원 모두 읽음
+       지정 대화  : chat='g_'+참여자 uid 정렬, all=false, members=[참여자 uid…] → 참여자만 읽음 (보안 규칙)
+   - chatRead/{내 uid}: { 방id: 마지막으로 읽은 시각 } (본인만)
+   - 백업·복원 대상이 아님 (지정 대화는 본인만 읽을 수 있으므로) */
+const Chat = {
+  all:{}, mine:{}, read:{}, cur:null, draft:'', pending:null, _fresh:false,
+  reset(){ for(const k in this.all) delete this.all[k]; for(const k in this.mine) delete this.mine[k]; this.read = {}; this.cur = null; this.draft = ''; this.pending = null; },
+  start(){
+    sub('chatAll', () => BE.watchColl('chatMsgs', collInto(this.all), ['all', '==', true]));
+    sub('chatMine', () => BE.watchColl('chatMsgs', collInto(this.mine), ['members', 'array-contains', ME.uid]));
+    sub('chatRead', () => BE.watchDoc('chatRead', ME.uid, d => { for(const k in (d || {})) if(typeof d[k] === 'number' && d[k] > (this.read[k] || 0)) this.read[k] = d[k]; scheduleRender(); }));
+  },
+  roomId(uids){ return 'g_' + uids.slice().sort().join('_'); },
+  msgs(room){ const src = room === 'all' ? vals(this.all) : vals(this.mine).filter(m => m.chat === room && (m.members || []).includes(ME.uid)); return src.sort((a, b) => (a.at || 0) - (b.at || 0)); },
+  rooms(){
+    const by = {};
+    for(const m of vals(this.mine)){ if(!(m.members || []).includes(ME.uid) || !m.chat) continue; (by[m.chat] = by[m.chat] || { id:m.chat, members:m.members, list:[] }).list.push(m); }
+    if(this.pending && !by[this.pending.id]) by[this.pending.id] = { id:this.pending.id, members:this.pending.members, list:[], at:this.pending.at };
+    const out = vals(by).map(r => { r.list.sort((a, b) => (a.at || 0) - (b.at || 0)); r.last = r.list[r.list.length - 1] || null; r.at = r.last ? r.last.at : r.at; return r; }).sort((a, b) => (b.at || 0) - (a.at || 0));
+    const al = this.msgs('all'); out.unshift({ id:'all', all:true, members:[], list:al, last:al[al.length - 1] || null });
+    return out;
+  },
+  uname(u, fallback){ const x = S.users[u]; return (x && x.name) || fallback || '(알 수 없음)'; },
+  title(r){ if(r.all) return '전체 대화방'; const o = r.members.filter(u => u !== ME.uid); return o.map(u => this.uname(u, (r.list.find(m => m.uid === u) || {}).name)).join(', ') || '나에게'; },
+  unread(r){ const t = this.read[r.id] || 0; return r.list.filter(m => m.uid !== ME.uid && (m.at || 0) > t).length; },
+  unreadTotal(){ if(!ME) return 0; try{ return this.rooms().reduce((s, r) => s + this.unread(r), 0); }catch(e){ return 0; } },
+  markRead(room){
+    if(!room || PREVIEW || document.hidden) return;
+    const l = this.msgs(room); const last = l.length ? l[l.length - 1].at || 0 : 0;
+    if(last <= (this.read[room] || 0)) return;
+    this.read[room] = last; BE.set('chatRead', ME.uid, { [room]: last }, true).catch(() => {}); renderNav();
+  },
+  people(){ return vals(S.users).filter(u => ROLE_KEYS.includes(u.role) && u.id !== ME.uid).sort((a, b) => String(a.name).localeCompare(String(b.name), 'ko')); },
+  open(room){ this.cur = room; this.draft = ''; go('chat'); render(); },
+  newRoom(){
+    if(!canAct()) return toast('보기 전용 계정은 대화를 시작할 수 없습니다', true);
+    const ps = this.people();
+    if(!ps.length) return toast('대화할 다른 구성원이 아직 없습니다', true);
+    const m = openModal({ title:'새 대화', sub:'받는 사람을 고르세요. 한 명이면 1:1, 여러 명이면 그룹 대화가 됩니다. 고른 사람들만 볼 수 있습니다. (모두에게 보내려면 전체 대화방을 쓰세요)',
+      body:'<div class="chat-pick">' + ps.map(u => '<label><input type="checkbox" value="' + esc(u.id) + '">' + avatar(u.name, u.color || hashColor(u.name)) + '<span>' + esc(u.name) + '<br><span class="small muted">' + (ROLES[u.role] || '') + '</span></span></label>').join('') + '</div>',
+      buttons:[{ label:'취소' }, { label:'대화 시작', cls:'primary', onClick:(md) => {
+        const ids = $$('.chat-pick input:checked', md.el).map(i => i.value);
+        if(!ids.length){ toast('받는 사람을 한 명 이상 고르세요', true); return false; }
+        if(ids.length > 19){ toast('그룹 대화는 20명까지입니다. 모두에게는 전체 대화방을 쓰세요', true); return false; }
+        const members = ids.concat([ME.uid]).sort(); const id = this.roomId(members);
+        this.pending = { id, members, at: Date.now() }; setTimeout(() => this.open(id), 0);
+      } }] });
+    return m;
+  },
+  send(){
+    const ta = $('#chatText'); const text = (ta ? ta.value : this.draft).trim(); if(!text) return;
+    if(!canAct()) return toast('보기 전용 계정은 메시지를 보낼 수 없습니다', true);
+    if(text.length > 2000) return toast('메시지는 2,000자까지 보낼 수 있습니다', true);
+    const r = this.rooms().find(x => x.id === this.cur); if(!r) return;
+    const data = { chat: r.id, all: !!r.all, members: r.all ? [] : r.members.slice().sort(), uid: ME.uid, name: ME.name, text, at: Date.now() };
+    this.draft = ''; if(ta){ ta.value = ''; ta.style.height = ''; ta.focus(); }
+    this._fresh = true;
+    dbSet('chatMsgs', newId(), data).catch(e => { toast('보내지 못했습니다: ' + errMsg(e), true); if(ta && !ta.value){ ta.value = text; this.draft = text; } });
+  },
+  roomsHTML(rooms){
+    return rooms.map(r => { const n = this.unread(r), l = r.last;
+      return '<button class="chat-room' + (r.id === this.cur ? ' on' : '') + '" data-room="' + esc(r.id) + '"><span class="chat-ic' + (r.all ? '' : ' g') + '">' + (r.all ? '전체' : r.members.length > 2 ? (r.members.length) + '명' : esc(this.title(r).slice(0, 2))) + '</span>' +
+        '<span class="ri"><div class="rn">' + esc(this.title(r)) + '</div><div class="rl">' + (l ? esc((l.uid === ME.uid ? '나: ' : r.all || r.members.length > 2 ? l.name + ': ' : '') + String(l.text).replace(/\s+/g, ' ').slice(0, 60)) : '아직 메시지가 없습니다') + '</div></span>' +
+        '<span class="rt">' + (l ? esc(this.when(l.at)) : '') + (n ? '<br><span class="ru">' + (n > 99 ? '99+' : n) + '</span>' : '') + '</span></button>'; }).join('');
+  },
+  when(ts){ const d = new Date(ts), t = new Date(); return ymd(d) === ymd(t) ? pad2(d.getHours()) + ':' + pad2(d.getMinutes()) : (d.getMonth() + 1) + '/' + d.getDate(); },
+  msgsHTML(r){
+    if(!r.list.length) return '<div class="chat-empty">' + (r.all ? '연구실 구성원 모두가 보는 대화방입니다.<br>첫 메시지를 남겨 보세요.' : '아직 메시지가 없습니다.<br>이 대화는 참여자만 볼 수 있습니다.') + '</div>';
+    let h = '', day = '', prev = null;
+    for(const m of r.list){
+      const d = new Date(m.at || 0), ds = ymd(d);
+      if(ds !== day){ day = ds; prev = null; h += '<div class="chat-day">' + d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + DOW[d.getDay()] + ')</div>'; }
+      const me = m.uid === ME.uid, head = !me && (!prev || prev.uid !== m.uid);
+      const canDel = me || (r.all && isAdmin());
+      h += '<div class="chat-m' + (me ? ' me' : '') + '"><div>' + (head ? '<div class="who">' + esc(m.name || this.uname(m.uid)) + '</div>' : '') + '<div class="bub">' + esc(m.text) + '</div></div>' +
+        '<span class="tm">' + (canDel ? '<button class="del" data-mdel="' + esc(m.id) + '" title="메시지 삭제">삭제</button>' : '') + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + '</span></div>';
+      prev = m;
+    }
+    return h;
+  },
+  headHTML(r){ return '<button class="btn small chat-back" data-cback>‹ 목록</button><div style="min-width:0"><b>' + esc(this.title(r)) + '</b><div class="sub">' + (r.all ? '연구실 구성원 모두 · ' + vals(S.users).filter(u => ROLE_KEYS.includes(u.role)).length + '명' : '🔒 참여자만 볼 수 있음 · ' + r.members.map(u => this.uname(u)).join(', ')) + '</div></div>'; }
+};
+MOD.chat = {
+  hdr(){ return canAct() ? '<button class="btn primary" data-act="cnew">＋ 새 대화</button>' : ''; },
+  cur(){ const rooms = Chat.rooms(); if(Chat.cur && !rooms.find(r => r.id === Chat.cur)) Chat.cur = null; if(!Chat.cur && window.innerWidth > 760) Chat.cur = 'all'; return { rooms, r: rooms.find(x => x.id === Chat.cur) || null }; },
+  render(){
+    const { rooms, r } = this.cur(); Chat._fresh = true;
+    return '<div class="chat' + (r ? ' in-room' : '') + '" data-room="' + esc(Chat.cur || '') + '"><div class="chat-side"><div class="chat-rooms">' + Chat.roomsHTML(rooms) + '</div></div>' +
+      '<div class="chat-main">' + (r ? '<div class="chat-head">' + Chat.headHTML(r) + '</div><div class="chat-msgs">' + Chat.msgsHTML(r) + '</div>' +
+        (canAct() ? '<div class="chat-in"><textarea id="chatText" rows="1" maxlength="2000" placeholder="메시지 입력 (Enter 전송 · Shift+Enter 줄바꿈)">' + esc(Chat.draft) + '</textarea><button class="btn primary" data-act="csend">보내기</button></div>' : '<div class="chat-in"><span class="hint">보기 전용 계정은 읽기만 할 수 있습니다.</span></div>') : '<div class="chat-empty">왼쪽에서 대화방을 고르세요.</div>') + '</div></div>';
+  },
+  /* 새 메시지가 올 때 입력 중인 글(한글 조합 포함)이 끊기지 않도록, 같은 방이면 목록과 메시지 영역만 바꿈 */
+  soft(){
+    const w = $('#view .chat'); if(!w) return false;
+    const { rooms, r } = this.cur(); if(w.dataset.room !== String(Chat.cur || '') || !r) return false;
+    $('.chat-rooms', w).innerHTML = Chat.roomsHTML(rooms); $('.chat-head', w).innerHTML = Chat.headHTML(r);
+    const box = $('.chat-msgs', w); const bottom = box.scrollHeight - box.scrollTop - box.clientHeight < 90;
+    box.innerHTML = Chat.msgsHTML(r); if(bottom) Chat._fresh = true;
+    return true;
+  },
+  after(){
+    const box = $('#view .chat-msgs'); if(box && Chat._fresh) box.scrollTop = box.scrollHeight; Chat._fresh = false;
+    if(Chat.cur) Chat.markRead(Chat.cur);
+  },
+  onclick(e){
+    const act = e.target.closest('[data-act]');
+    if(act && act.dataset.act === 'cnew') return Chat.newRoom();
+    if(act && act.dataset.act === 'csend') return Chat.send();
+    if(e.target.closest('[data-cback]')){ Chat.cur = null; Chat.draft = ''; return render(); }
+    const md = e.target.closest('[data-mdel]');
+    if(md){ const id = md.dataset.mdel; return confirmBox('이 메시지를 삭제할까요? 모든 참여자의 화면에서 사라집니다.', '삭제', true).then(ok => { if(ok) dbDel('chatMsgs', id).catch(er => toast('삭제 실패: ' + errMsg(er), true)); }); }
+    const rm = e.target.closest('[data-room]');
+    if(rm && rm.classList.contains('chat-room')){ Chat.cur = rm.dataset.room; Chat.draft = ''; return render(); }
+  },
+  oninput(e){ if(e.target.id === 'chatText'){ Chat.draft = e.target.value; e.target.style.height = 'auto'; e.target.style.height = Math.min(120, e.target.scrollHeight + 2) + 'px'; } },
+  onkeydown(e){ if(e.target.id === 'chatText' && e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229){ e.preventDefault(); Chat.send(); } }
+};
+document.addEventListener('visibilitychange', () => { if(!document.hidden && APP_STARTED && ROUTE === 'chat' && Chat.cur) Chat.markRead(Chat.cur); });
+
 MOD.suggest = {
   hdr(){ return canAct() ? '<button class="btn primary small" data-act="new">＋ 건의하기</button>' : ''; },
   render(){
@@ -4972,7 +5153,7 @@ MOD.contacts = {
    - sw.js 가 푸시를 받아 알림을 띄움. 발송은 Cloud Functions(functions/index.js)
    - 기기 토큰과 알림 종류는 pushSubs/{내 uid} 에 저장 (본인만 읽고 씀)
    ================================================================= */
-const PUSH_CATS = [['notice','새 공지'],['comment','내 글의 댓글 · 건의 답변'],['event','연구실 일정 등록 · 변경'],['remind','일정 30분 전 알림 · 아침 요약'],['deadline','내 담당 마감 (3일 전 · 전날 · 당일)'],['purchase','내 구매 요청 처리 결과'],['fund','연구비 반려 · 신청가능 차수'],['admin','가입 승인 · 건의 · 구매 요청 접수 (관리자 · 교수)']];
+const PUSH_CATS = [['notice','새 공지'],['comment','내 글의 댓글 · 건의 답변'],['event','연구실 일정 등록 · 변경'],['remind','일정 30분 전 알림 · 아침 요약'],['deadline','내 담당 마감 (3일 전 · 전날 · 당일)'],['purchase','내 구매 요청 처리 결과'],['fund','연구비 반려 · 신청가능 차수'],['chat','메신저 새 메시지'],['admin','가입 승인 · 건의 · 구매 요청 접수 (관리자 · 교수)']];
 const Push = {
   doc: null, reg: null, installEvt: null, busy: false,
   isIOS(){ return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); },
@@ -5060,6 +5241,7 @@ const Push = {
         if(ks.some(k => String(a[k] == null ? '' : a[k]) !== String(b[k] == null ? '' : b[k])) || JSON.stringify(a.attendees || []) !== JSON.stringify(b.attendees || [])){ kind = 'eventChanged'; snap = { prevAttendees: a.attendees || [] }; }
       }
     }
+    else if(c === 'chatMsgs'){ if(!a && b) kind = 'chat'; }
     else if(c === 'purchases'){ if(!a && b) kind = 'purchase'; else if(a && b && a.status !== b.status) kind = 'purchaseStatus'; }
     else if(c === 'fundBatches'){ if(a && b){ if(!a.rejected && b.rejected) kind = 'fundRejected'; else if(!a.ready && b.ready && !b.applied) kind = 'fundReady'; } }
     if(kind) this.notify(kind, id, snap);
