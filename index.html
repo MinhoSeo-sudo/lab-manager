@@ -405,6 +405,8 @@
   .chat-m .tm{font-size:10.5px;color:var(--muted);white-space:nowrap;flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:1px}
   .chat-m .del{border:none;background:none;color:#b6bacb;cursor:pointer;font-size:11px;padding:0;visibility:hidden}
   .chat-m:hover .del{visibility:visible} .chat-m .del:hover{color:var(--danger)}
+  .chat-m .rd{border:none;background:none;color:#8a94a3;cursor:pointer;font:inherit;font-size:10.5px;padding:0;white-space:nowrap} .chat-m .rd:hover{color:var(--accent);text-decoration:underline} .chat-m .rd.allr{color:#b4bcc8}
+  .chat-ren{border:none;background:none;color:var(--muted);cursor:pointer;font:inherit;font-size:11.5px;padding:0 4px;text-decoration:underline}
   .chat-empty{margin:auto;color:var(--muted);font-size:13px;text-align:center;line-height:1.8}
   .chat-in{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--border);align-items:flex-end;background:#fff}
   .chat-in textarea{flex:1;resize:none;min-height:40px;max-height:120px;border:1px solid var(--border);border-radius:12px;padding:9px 12px;font:inherit;font-size:14px;line-height:1.45}
@@ -743,7 +745,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(11,74,128,.12)
 const FIREBASE_CONFIG = { apiKey: "AIzaSyD21dnh8GrazqmNvQPXLrOCOLqs4j9o4tg", authDomain: "aml-mag.firebaseapp.com", projectId: "aml-mag", storageBucket: "aml-mag.firebasestorage.app", messagingSenderId: "1051520639327", appId: "1:1051520639327:web:df6b9f48250082c66e56ea", measurementId: "G-XY3QST8EHJ" };
 /* ▲▲▲ ───────────────────────────────────────────────────────────────── ▲▲▲ */
 
-const APP_VERSION = '3.0';
+const APP_VERSION = '3.1';
 const SDK_BASE = window.LABHUB_SDK_BASE || 'https://www.gstatic.com/firebasejs/10.12.2/';
 const LS_MODE = 'labhub-mode';
 const LS_FBCFG = 'labhub-fbconfig';
@@ -1448,7 +1450,7 @@ function go(r){ if(location.hash !== '#/' + r) location.hash = '#/' + r; else { 
 function setRouteFromHash(){ let r = location.hash.replace(/^#\/?/, '').split('/')[0] || 'dashboard'; if(r === 'planner'){ r = 'calendar'; try{ history.replaceState(null, '', '#/calendar'); }catch(e){} } if(r === 'backup'){ r = 'admin'; MOD.admin.tab = 'backup'; try{ history.replaceState(null, '', '#/admin'); }catch(e){} } ROUTE = MOD[r] ? r : 'dashboard'; }
 window.addEventListener('hashchange', () => { if(!APP_STARTED) return; setRouteFromHash(); render(); });
 function navBadge(k){
-  if(k === 'notices') return vals(S.notices).filter(n => !(n.readBy || []).includes(ME.uid)).length;
+  if(k === 'notices') return Notice.list().filter(n => !(n.readBy || []).includes(ME.uid)).length;
   if(k === 'chat') return Chat.unreadTotal();
   if(k === 'admin') return vals(S.users).filter(u => u.role === 'pending').length;
   if(k === 'suggest' && canEdit('suggest')) return vals(S.suggestions).filter(x => x.status === '접수').length;
@@ -1520,7 +1522,7 @@ MOD.dashboard = {
       if(S.appLoaded && (!lb || Date.now() - lb > 7 * 86400000)) h += '<div class="alert warn">' + (lb ? '마지막 전체 백업이 ' + ago(lb) + '입니다.' : '아직 전체 백업 파일을 받은 적이 없습니다.') + ' 일주일에 한 번 백업 파일을 받아두세요.<button class="btn small" data-go="backup">백업하기</button></div>';
       if(isRoot() && S.appLoaded && !vals(S.timetables).length && roster().length <= 1) h += '<div class="alert info">처음 사용하시나요? 함께 제공된 <b>연구실_초기데이터.json</b>을 불러오면 명단·2026-2학기 시간표·연구비 데이터가 채워집니다.<button class="btn small primary" data-go="backup">초기 데이터 불러오기</button></div>';
     }
-    const unread = vals(S.notices).filter(n => !(n.readBy || []).includes(ME.uid));
+    const unread = Notice.list().filter(n => !(n.readBy || []).includes(ME.uid));
     /* 오늘의 나 — 내 것만 모아 보기 */
     {
       const tiles = []; const tile = (go, label, val, unit, sub, cls) => tiles.push('<button class="me-tile ' + (cls || '') + '" data-go="' + go + '"><div class="ml">' + label + '</div><div class="mv">' + val + '<small>' + unit + '</small></div><div class="ms">' + esc(sub || '') + '</div></button>');
@@ -1578,7 +1580,7 @@ MOD.dashboard = {
                    : '<div class="hint">예정된 마감이 없습니다.</div>') + '</div>');
     }
     if(canView('notices')){
-      const ns = vals(S.notices).sort((a,b) => (b.pinned?1:0) - (a.pinned?1:0) || (b.createdAt||0) - (a.createdAt||0)).slice(0, 5);
+      const ns = Notice.list().sort((a,b) => (b.pinned?1:0) - (a.pinned?1:0) || (b.createdAt||0) - (a.createdAt||0)).slice(0, 5);
       cards.push('<div class="card"><h3>공지사항<button class="more" data-go="notices">전체 ›</button></h3>' +
         (ns.length ? '<div class="list">' + ns.map(n => '<div class="li click" data-notice="' + n.id + '">' + (n.pinned ? '📌' : '') + '<span class="t" style="' + ((n.readBy||[]).includes(ME.uid) ? '' : 'font-weight:700') + '">' + esc(n.title) + '</span><span class="s">' + fmtTs(n.createdAt) + '</span></div>').join('') + '</div>'
                    : '<div class="hint">공지가 없습니다.</div>') + '</div>');
@@ -1625,9 +1627,14 @@ MOD.dashboard = {
    공지사항
    ================================================================= */
 const Notice = {
+  /* 일부 공지: to 에 받는 사람 uid. 비어 있으면 전체. 받는 사람·작성자·관리자(교수)에게만 화면에 보임 */
+  some(n){ return Array.isArray(n.to) && n.to.length > 0; },
+  vis(n){ return !this.some(n) || n.to.includes(ME.uid) || n.uid === ME.uid || isAdmin(); },
+  list(){ return vals(S.notices).filter(n => this.vis(n)); },
+  toNames(n){ return (n.to || []).map(u => S.users[u] ? S.users[u].name : null).filter(Boolean); },
   comments(id){ return vals(S.noticeComments).filter(c => c.noticeId === id).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)); },
   open(id){
-    const n = S.notices[id]; if(!n) return;
+    const n = S.notices[id]; if(!n || !this.vis(n)) return;
     if(!(n.readBy || []).includes(ME.uid) && isMember()){
       const rb = (n.readBy || []).concat(ME.uid); n.readBy = rb;
       BE.update('notices', id, { readBy: rb }).catch(() => {}); scheduleRender();
@@ -1635,7 +1642,8 @@ const Notice = {
     const readers = (n.readBy || []).map(u => S.users[u] ? S.users[u].name : null).filter(Boolean);
     openModal({ title: n.title, wide:true,
       sub: esc(n.authorName || '') + ' · ' + fmtTs(n.createdAt) + (n.updatedAt && n.updatedAt !== n.createdAt ? ' (수정 ' + fmtTs(n.updatedAt) + ')' : ''),
-      body: '<div class="prewrap">' + linkify(n.body || '') + '</div><div class="hint" style="margin-top:18px">읽은 사람 ' + readers.length + '명: ' + esc(readers.join(', ')) + '</div>' +
+      body: (this.some(n) ? '<div class="alert info" style="margin-bottom:14px">일부 공지 · 받는 사람 ' + n.to.length + '명: ' + esc(this.toNames(n).join(', ')) + '</div>' : '') +
+        '<div class="prewrap">' + linkify(n.body || '') + '</div><div class="hint" style="margin-top:18px">읽은 사람 ' + readers.length + '명: ' + esc(readers.join(', ')) + '</div>' +
         '<h4 style="margin-top:22px">댓글 <span id="ncCount" class="muted" style="font-weight:500"></span></h4><div id="ncList"></div>' +
         (canAct() ? '<div style="display:flex;gap:8px;margin-top:10px;align-items:flex-end"><textarea id="ncText" placeholder="댓글을 입력하세요 (Ctrl+Enter로 등록)" style="flex:1;min-height:44px;height:44px;resize:vertical;font-family:inherit;font-size:13.5px"></textarea><button class="btn primary" id="ncAdd">등록</button></div>' : ''),
       noFocus:true,
@@ -1667,12 +1675,26 @@ const Notice = {
   edit(id){
     const n = id ? S.notices[id] : { title:'', body:'', pinned:false };
     if(id && (S.notices[id] || {}).uid !== ME.uid){ toast('공지는 작성자만 수정할 수 있습니다', true); return; }
+    const some0 = this.some(n), to0 = n.to || [];
+    const ppl = vals(S.users).filter(u => ROLE_KEYS.includes(u.role) && u.id !== ME.uid).sort((a, b) => String(a.name).localeCompare(String(b.name), 'ko'));
+    const audHTML = '<div class="full"><label style="font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:6px">받는 사람</label>' +
+      '<label class="chk" style="margin-right:16px"><input type="radio" name="aud" value="all"' + (some0 ? '' : ' checked') + '> 전체</label>' +
+      '<label class="chk"><input type="radio" name="aud" value="some"' + (some0 ? ' checked' : '') + '> 일부만 (받는 사람과 관리자·교수에게만 보임)</label>' +
+      '<div id="ntTo" style="margin-top:10px;' + (some0 ? '' : 'display:none') + '"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">' +
+      [['prof','교수'],['grad','대학원생'],['intern','학부연구생']].filter(x => ppl.some(u => u.role === x[0])).map(x => '<button type="button" class="btn small" data-ntrole="' + x[0] + '">' + x[1] + ' 전체</button>').join('') + '<button type="button" class="btn small" data-ntrole="">모두 해제</button></div>' +
+      '<div class="chat-pick">' + ppl.map(u => '<label><input type="checkbox" name="to" data-multi value="' + esc(u.id) + '" data-role="' + esc(u.role) + '"' + (to0.includes(u.id) ? ' checked' : '') + '><span>' + esc(u.name) + ' <span class="small muted">' + (ROLES[u.role] || '') + '</span></span></label>').join('') + '</div></div></div>';
     openModal({ title: id ? '공지 수정' : '새 공지', wide:true,
       body: '<div class="form">' + fld('제목', '<input name="title" value="' + esc(n.title) + '">', true) +
         fld('내용', '<textarea name="body" style="min-height:220px">' + esc(n.body) + '</textarea>', true) +
-        '<div class="full"><label class="chk"><input type="checkbox" name="pinned"' + (n.pinned ? ' checked' : '') + '> 상단 고정</label></div></div>',
+        audHTML + '<div class="full"><label class="chk"><input type="checkbox" name="pinned"' + (n.pinned ? ' checked' : '') + '> 상단 고정</label></div></div>',
+      onMount: (el) => {
+        el.addEventListener('change', e => { if(e.target.name === 'aud') $('#ntTo', el).style.display = e.target.value === 'some' && e.target.checked ? '' : 'none'; });
+        el.addEventListener('click', e => { const b = e.target.closest('[data-ntrole]'); if(!b) return; const r = b.dataset.ntrole; $$('[name=to]', el).forEach(i => { if(!r) i.checked = false; else if(i.dataset.role === r) i.checked = true; }); });
+      },
       buttons: [ { label:'취소' }, { label:'저장', cls:'primary', onClick: (m) => {
         const f = readForm(m.el); if(!f.title){ toast('제목을 입력하세요', true); return false; }
+        const to = f.aud === 'some' ? (f.to || []) : []; delete f.aud; f.to = to;
+        if(to.length === 0 && m.el.querySelector('[name=aud][value=some]').checked){ toast('받는 사람을 한 명 이상 고르세요 (모두에게 보내려면 전체를 고르세요)', true); return false; }
         const nid = id || newId();
         const data = Object.assign({}, id ? S.notices[id] : { createdAt: Date.now(), uid: ME.uid, authorName: ME.name, readBy:[ME.uid] }, f, { updatedAt: Date.now() });
         delete data.id;
@@ -1685,14 +1707,14 @@ MOD.notices = {
   q: '',
   hdr(){ return canEdit('notices') ? '<button class="btn primary small" data-act="new">＋ 새 공지</button>' : ''; },
   render(){
-    const list = vals(S.notices).filter(n => !this.q || (n.title + ' ' + n.body).includes(this.q))
+    const list = Notice.list().filter(n => !this.q || (n.title + ' ' + n.body).includes(this.q))
       .sort((a,b) => (b.pinned?1:0) - (a.pinned?1:0) || (b.createdAt||0) - (a.createdAt||0));
     let h = '<div class="toolbar"><input data-q placeholder="검색" value="' + esc(this.q) + '" style="width:240px"><span class="sp"></span>' +
             '<button class="btn small" data-act="readall">모두 읽음 표시</button></div>';
     if(!list.length) return h + '<div class="empty">공지가 없습니다.</div>';
     for(const n of list){
       const unread = !(n.readBy || []).includes(ME.uid);
-      h += '<div class="notice' + (n.pinned ? ' pinned' : '') + (unread ? ' unread' : '') + '" data-notice="' + n.id + '"><div class="nt">' + (n.pinned ? '📌 ' : '') + esc(n.title) + '</div>' +
+      h += '<div class="notice' + (n.pinned ? ' pinned' : '') + (unread ? ' unread' : '') + '" data-notice="' + n.id + '"><div class="nt">' + (n.pinned ? '📌 ' : '') + (Notice.some(n) ? '<span class="chip" style="margin-right:6px" title="' + esc(Notice.toNames(n).join(', ')) + '">일부 ' + n.to.length + '명</span>' : '') + esc(n.title) + '</div>' +
            '<div class="nm">' + esc(n.authorName || '') + ' · ' + fmtTs(n.createdAt) + ' · 읽음 ' + (n.readBy || []).length + (Notice.comments(n.id).length ? ' · 💬 ' + Notice.comments(n.id).length : '') + '</div><div class="nb">' + esc(n.body || '') + '</div></div>';
     }
     return h;
@@ -1701,7 +1723,7 @@ MOD.notices = {
     const a = e.target.closest('[data-act]');
     if(a && a.dataset.act === 'new') return Notice.edit(null);
     if(a && a.dataset.act === 'readall'){
-      vals(S.notices).filter(n => !(n.readBy || []).includes(ME.uid)).forEach(n => { n.readBy = (n.readBy || []).concat(ME.uid); BE.update('notices', n.id, { readBy: n.readBy }).catch(() => {}); });
+      Notice.list().filter(n => !(n.readBy || []).includes(ME.uid)).forEach(n => { n.readBy = (n.readBy || []).concat(ME.uid); BE.update('notices', n.id, { readBy: n.readBy }).catch(() => {}); });
       return render();
     }
     const n = e.target.closest('[data-notice]'); if(n) Notice.open(n.dataset.notice);
@@ -3475,6 +3497,7 @@ const Fund = (() => {
   const kindOf = meta => meta.kind || guessKind(meta);
   /* 종류를 고르면 전자증빙 체크도 같이 맞춰 줌 */
   function applyKindFlag(e, kind){
+    return;   /* v3.1: 전자증빙 체크는 자동으로 하지 않고 사용자가 직접 함 */
     if(kind === '매출전표') e.evSales = true; else if(kind === '거래명세서') e.evTrade = true; else if(kind === '검수사진') e.evPhoto = true;
     else if(kind && kind !== '기타' && !String(e.evEtc || '').includes(kind)) e.evEtc = (e.evEtc ? e.evEtc + ', ' : '') + kind;
   }
@@ -3502,8 +3525,15 @@ const Fund = (() => {
   const fileExt = meta => { const nm = String(meta.name || ''); const dot = nm.lastIndexOf('.'); return dot > 0 ? nm.slice(dot).toLowerCase().replace(/[^.\w]/g, '').slice(0, 10) : ''; };
   /* 파일 이름: 종류_증빙내역.확장자 (같은 종류가 여러 개면 번호를 붙임) — 날짜·금액은 폴더 이름에 있음 */
   function fileTargetName(b, e, meta){
+    /* v3.1부터 올린 파일(keepName)은 원본 이름 그대로 저장. 같은 이름이 한 내역에 여러 개면 (2), (3)… */
+    if(meta.keepName){
+      const nm = String(meta.name || '파일'), dot = nm.lastIndexOf('.'), stem = fsSan(dot > 0 ? nm.slice(0, dot) : nm, 110), ext = dot > 0 ? nm.slice(dot).replace(/[\\/:*?"<>|\s]/g, '').slice(0, 12) : '';
+      const key = m => String(m.name || '').toLowerCase();
+      const twins = (e.files || []).filter(m => m.keepName && key(m) === key(meta)); let ti = twins.findIndex(m => m.id === meta.id); if(ti < 0) ti = twins.length;
+      return stem + (ti > 0 ? ' (' + (ti + 1) + ')' : '') + ext;
+    }
     const kind = kindOf(meta);
-    const same = (e.files || []).filter(m => kindOf(m) === kind);
+    const same = (e.files || []).filter(m => !m.keepName && kindOf(m) === kind);
     let fi = same.findIndex(m => m.id === meta.id); if(fi < 0) fi = same.length;
     return fsSan(kind + '_' + fsSan(e.desc || '내역', 30) + (fi > 0 ? '(' + (fi + 1) + ')' : ''), 60) + fileExt(meta);
   }
@@ -3696,8 +3726,8 @@ const Fund = (() => {
     if(!Array.isArray(e.files)) e.files = [];
     for(let i = 0; i < files.length; i++){
       const f = files[i];
-      const meta = { id: uid(), name: f.name, size: f.size, hasRemote: false, by: ME.name, kind: (kinds && kinds[i]) || guessKind(f), at: Date.now() };
-      e.files.push(meta); applyKindFlag(e, meta.kind);
+      const meta = { id: uid(), name: f.name, size: f.size, hasRemote: false, by: ME.name, keepName: true, at: Date.now() };
+      e.files.push(meta);
       let stored = false;
       if(attachRoot){ try{ await writeBlobToFolder(b, e, meta, f); stored = true; }catch(err){ notes.push(f.name + ' — 폴더 저장 실패(' + err.message + ')'); } }
       /* 서버 사본: 설정이 켜져 있거나, 폴더에 저장하지 못했을 때(파일을 잃지 않도록) */
@@ -3732,10 +3762,10 @@ const Fund = (() => {
     else if(attachPendingRoot){ note.innerHTML = '이전에 연결한 폴더가 있습니다. <b>첨부 폴더 다시 연결</b>을 누르면 계속 사용됩니다.<br>' + shareTxt; pick.textContent = '첨부 폴더 다시 연결'; pick.style.display = ''; }
     else if(FS_OK){ note.innerHTML = '<b>증빙 폴더 연결</b>로 연구실 공유폴더(NAS)를 한 번 지정하면 증빙이 폴더별로 자동 정리됩니다.<br>' + shareTxt; pick.textContent = '증빙 폴더 연결'; pick.style.display = ''; }
     else{ note.innerHTML = '이 브라우저는 폴더 연결을 지원하지 않습니다 (Chrome/Edge 권장).<br>' + shareTxt; pick.style.display = 'none'; }
-    $('#attachFootHint').innerHTML = '종류를 바꾸면 파일 이름과 전자증빙 체크가 함께 바뀝니다. 삭제한 파일은 ' + QUARANTINE + ' 폴더로 옮겨집니다.';
+    $('#attachFootHint').innerHTML = '파일은 원본 이름 그대로 저장됩니다. 전자증빙 체크는 표에서 직접 해 주세요. 삭제한 파일은 ' + QUARANTINE + ' 폴더로 옮겨집니다.';
     $('#attachList').innerHTML = e.files.length ? e.files.map((f, i) => {
       const st = (f.rel && !String(f.rel).startsWith('(') ? '<span class="badge okb">공유폴더</span>' : '') + (f.hasRemote ? '<span class="badge ready">서버</span>' : '') + (!f.rel && !f.hasRemote ? '<span class="badge cnt">' + esc(f.by || '') + ' PC</span>' : '');
-      const ks = ed ? '<select data-akind="' + i + '" style="padding:4px 6px;font-size:12px">' + EV_KINDS.map(k => opt(k, k, kindOf(f))).join('') + '</select>' : '<span class="chip">' + esc(kindOf(f)) + '</span>';
+      const ks = f.keepName ? '' : ed ? '<select data-akind="' + i + '" style="padding:4px 6px;font-size:12px" title="예전 방식으로 올린 파일: 종류를 바꾸면 파일 이름이 바뀝니다">' + EV_KINDS.map(k => opt(k, k, kindOf(f))).join('') + '</select>' : '<span class="chip">' + esc(kindOf(f)) + '</span>';
       return '<div class="attach-item"><div style="min-width:0;flex:1"><div class="an">' + esc(fileLocalRel(b, e, f).split('/').pop()) + ' <span class="hint">(' + fmtSize(f.size) + ')</span></div><div class="ap">원본: ' + esc(f.name) + (f.by ? ' · ' + esc(f.by) : '') + '</div></div>' + ks + st +
         '<button class="btn small" data-aopen="' + i + '">열기</button><button class="btn small" data-adl="' + i + '">받기</button>' + (ed ? '<button class="btn small ghost-danger" data-adel="' + i + '">삭제</button>' : '') + '</div>';
     }).join('') : '<div class="hint">첨부된 파일이 없습니다.</div>';
@@ -3908,7 +3938,11 @@ const UNINSTALL_BAT_B64 = 'QGVjaG8gb2ZmDQpjaGNwIDk0OSA+bnVsDQpyZWcgZGVsZXRlICJIS
         fld('사용자', '<input name="user" list="qUsers" value="' + esc(last.user || ME.name) + '"><datalist id="qUsers">' + rosterNames().map(n => '<option value="' + esc(n) + '">').join('') + '</datalist>') +
         fld('작성자', '<input name="writer" value="' + esc(ME.name) + '">') + '</div>' +
         '<h4>증빙 파일</h4><div class="dropzone" id="qDrop"><div><b>파일을 여기로 끌어다 놓으세요</b> (여러 개 가능)</div><div class="hint">또는 <button class="btn small" id="qPick">파일 선택</button></div><input type="file" id="qFile" multiple style="display:none"></div>' +
-        '<div id="qFiles"></div><div class="qpath" id="qPath"></div>',
+        '<div id="qFiles"></div>' +
+        '<h4>전자증빙 <span class="muted small" style="font-weight:500">갖춘 것을 직접 체크하세요</span></h4><div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:13px">' +
+        '<label class="chk"><input type="checkbox" id="qEvSales"> 매출전표</label><label class="chk"><input type="checkbox" id="qEvTrade"> 거래명세서</label><label class="chk"><input type="checkbox" id="qEvPhoto"> 검수사진</label>' +
+        '<span>기타 <input id="qEvEtc" placeholder="기타 증빙" style="width:160px"></span></div>' +
+        '<div class="qpath" id="qPath"></div>',
       onMount: (el) => {
         const q = n => $('[name=' + n + ']', el);
         const batchList = () => state.batches.filter(b => b.projectId === q('projectId').value && b.kind === q('kind').value).sort((a, b) => (b.month || '').localeCompare(a.month || ''));
@@ -3934,12 +3968,12 @@ const UNINSTALL_BAT_B64 = 'QGVjaG8gb2ZmDQpjaGNwIDk0OSA+bnVsDQpyZWcgZGVsZXRlICJIS
           const { b, e } = tempBE(); if(!b) return;
           const dir = attachDirParts(b, e).join(' / ');
           $('#qPath', el).innerHTML = '📁 <b>저장 위치</b> ' + (attachRoot ? esc(attachRoot.name) + ' / ' : '') + esc(dir) + '<br>📄 <b>파일 이름</b> ' +
-            (files.length ? files.map((x, k) => esc(fileTargetName(b, Object.assign({}, e, { files: files.slice(0, k).map((y, n) => ({ id:'p' + n, name:y.file.name, kind:y.kind })) }), { id:'x', name:x.file.name, kind:x.kind }))).join(', ') : '종류_' + esc(fsSan(e.desc || '내역', 30)) + '.확장자') +
+            (files.length ? files.map((x, k) => esc(fileTargetName(b, Object.assign({}, e, { files: files.slice(0, k).map((y, n) => ({ id:'p' + n, name:y.file.name, keepName:true })) }), { id:'x', name:x.file.name, keepName:true }))).join(', ') : '올린 파일의 원본 이름 그대로') +
             (attachRoot ? '' : '<br><span style="color:#b45309">⚠ 증빙 폴더가 연결되지 않아 ' + (SERVER_FILES() ? '서버에 저장됩니다(8MB 이하).' : '다운로드 폴더에 저장됩니다.') + ' 헤더의 [📁 증빙 폴더]에서 연결하세요.</span>');
         };
         const drawFiles = () => {
           $('#qFiles', el).innerHTML = files.map((x, i) => '<div class="qfile"><span class="qn">' + esc(x.file.name) + '</span><span class="hint">' + fmtSize(x.file.size) + '</span>' +
-            '<select data-qk="' + i + '" style="padding:4px 6px;font-size:12px">' + EV_KINDS.map(k => opt(k, k, x.kind)).join('') + '</select><button class="rowdel" data-qx="' + i + '">✕</button></div>').join('');
+            '<button class="rowdel" data-qx="' + i + '">✕</button></div>').join('');
           sync();
         };
         const add = fl => { for(const f of fl) files.push({ file:f, kind: guessKind(f) }); drawFiles(); };
@@ -3981,7 +4015,8 @@ const UNINSTALL_BAT_B64 = 'QGVjaG8gb2ZmDQpjaGNwIDk0OSA+bnVsDQpyZWcgZGVsZXRlICJIS
       }
       /* 새 차수에 자동으로 생긴 빈 줄은 정리 */
       b.entries = (b.entries || []).filter(x => x.desc || x.amount || x.date || x.item || (x.files && x.files.length));
-      const e = Object.assign(newEntry(), { form: f.form, item: f.item, date: f.date, amount: parseAmount(f.amount), desc: f.desc, user: f.user, writer: f.writer });
+      const e = Object.assign(newEntry(), { form: f.form, item: f.item, date: f.date, amount: parseAmount(f.amount), desc: f.desc, user: f.user, writer: f.writer,
+        evSales: $('#qEvSales', el).checked, evTrade: $('#qEvTrade', el).checked, evPhoto: $('#qEvPhoto', el).checked, evEtc: $('#qEvEtc', el).value.trim() });
       b.entries.push(e);
       toast('저장 중…');
       const notes = await attachFiles(b, e, files.map(x => x.file), files.map(x => x.kind));
@@ -4050,7 +4085,7 @@ const UNINSTALL_BAT_B64 = 'QGVjaG8gb2ZmDQpjaGNwIDk0OSA+bnVsDQpyZWcgZGVsZXRlICJIS
       body: '<div class="alert info" style="font-size:12.5px;display:block;line-height:1.7">칸을 <b>클릭하면 그 값이 복사</b>됩니다 → 학교 시스템 입력칸에 Ctrl+V. 파일 첨부 창에서는 아래 [폴더 경로 복사] 후 주소창(Ctrl+L)에 붙여넣으면 이 차수 폴더가 바로 열립니다.</div>' +
         '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>No</th><th>내역서식</th><th>예산비목</th><th>사용날짜</th><th style="text-align:right">금액</th><th>증빙내역</th><th>사용자</th><th>증빙파일</th><th>입력완료</th></tr></thead><tbody>' +
         rows.map((e, i) => '<tr><td class="muted">' + (i + 1) + '</td>' + cp(e.form) + cp(e.item) + cp(e.date, null, 'white-space:nowrap') + cp(String(Number(e.amount) || 0), fmt(e.amount), 'text-align:right;font-variant-numeric:tabular-nums') + cp(e.desc) + cp(e.user) +
-          '<td class="small">' + ((e.files || []).length ? (e.files || []).map(m => '<span class="chip" title="' + esc(fileLocalRel(b, e, m)) + '">' + esc(kindOf(m)) + '</span>').join(' ') : '<span class="chip warn">없음</span>') + '</td>' +
+          '<td class="small">' + ((e.files || []).length ? (e.files || []).map(m => '<span class="chip" title="' + esc(fileLocalRel(b, e, m)) + '">' + esc(m.keepName ? (String(m.name).length > 22 ? String(m.name).slice(0, 20) + '…' : m.name) : kindOf(m)) + '</span>').join(' ') : '<span class="chip warn">없음</span>') + '</td>' +
           '<td style="text-align:center"><input type="checkbox" class="chk-written" data-wr="' + e.id + '"' + (e.written ? ' checked' : '') + (canEditF() ? '' : ' disabled') + '></td></tr>').join('') +
         '</tbody></table></div>' +
         '<div class="qpath">📁 ' + esc((basePath ? winPathFor(dirParts) : dirParts.join(' / '))) + '</div><span class="msg" id="smMsg"></span>',
@@ -4267,9 +4302,26 @@ service cloud.firestore {
           || (request.resource.data.all == false && request.resource.data.members.size() >= 2 && request.auth.uid in request.resource.data.members));
       allow delete: if isMember() && (resource.data.uid == request.auth.uid || (isAdmin() && resource.data.all == true));
     }
-    // 메신저 읽음 표시: 본인만
+    // (v2.9) 메신저 읽음 기록: 본인만. v3.1부터는 chatSeen 을 씀
     match /chatRead/{uid} {
       allow read, write: if isMember() && request.auth.uid == uid;
+    }
+    // 메신저 읽음 표시: 방마다 '방id__내uid' 문서. 같은 방 참여자끼리(전체방은 구성원 모두) 서로 볼 수 있고, 쓰는 것은 본인 것만
+    match /chatSeen/{id} {
+      allow read: if isMember() && (resource.data.all == true || request.auth.uid in resource.data.members);
+      allow create, update: if isMember() && mine() && id == request.resource.data.chat + '__' + request.auth.uid
+        && request.resource.data.at is number && request.resource.data.members is list && request.resource.data.members.size() <= 20
+        && ((request.resource.data.all == true && request.resource.data.chat == 'all' && request.resource.data.members.size() == 0)
+          || (request.resource.data.all == false && request.auth.uid in request.resource.data.members));
+    }
+    // 메신저 방 이름: 지정 대화는 참여자, 전체 대화방(all)은 관리자·교수가 바꿈. 참여자 목록은 바꿀 수 없음
+    match /chatRooms/{id} {
+      allow read: if isMember() && (id == 'all' || request.auth.uid in resource.data.members);
+      allow create, update: if canAct() && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.members is list && request.resource.data.members.size() <= 20
+        && ((id == 'all' && isAdmin() && request.resource.data.members.size() == 0)
+          || (id != 'all' && request.auth.uid in request.resource.data.members
+              && (resource == null || request.resource.data.members == resource.data.members)));
     }
     // 건의사항: 누구나 작성·공감, 답변과 상태 변경은 편집 권한자
     match /suggestions/{id} {
@@ -4455,11 +4507,45 @@ const Suggest = {
    - 백업·복원 대상이 아님 (지정 대화는 본인만 읽을 수 있으므로) */
 const Chat = {
   all:{}, mine:{}, read:{}, cur:null, draft:'', pending:null, _fresh:false,
-  reset(){ for(const k in this.all) delete this.all[k]; for(const k in this.mine) delete this.mine[k]; this.read = {}; this.cur = null; this.draft = ''; this.pending = null; },
+  roomDocs:{}, roomAll:null, seenA:{}, seenM:{},        /* 방 이름(chatRooms), 읽음 표시(chatSeen) */
+  reset(){ for(const o of [this.all, this.mine, this.roomDocs, this.seenA, this.seenM]) for(const k in o) delete o[k]; this.roomAll = null; this.read = {}; this.cur = null; this.draft = ''; this.pending = null; },
   start(){
     sub('chatAll', () => BE.watchColl('chatMsgs', collInto(this.all), ['all', '==', true]));
     sub('chatMine', () => BE.watchColl('chatMsgs', collInto(this.mine), ['members', 'array-contains', ME.uid]));
+    /* v2.9의 읽음 기록(chatRead)은 읽기만 해서 이어 받음. v3.1부터는 chatSeen 에 방마다 기록(참여자끼리 서로 볼 수 있음) */
     sub('chatRead', () => BE.watchDoc('chatRead', ME.uid, d => { for(const k in (d || {})) if(typeof d[k] === 'number' && d[k] > (this.read[k] || 0)) this.read[k] = d[k]; scheduleRender(); }));
+    const mySeen = () => { for(const s of vals(this.seenA).concat(vals(this.seenM))) if(s.uid === ME.uid && typeof s.at === 'number' && s.at > (this.read[s.chat] || 0)) this.read[s.chat] = s.at; };
+    sub('chatSeenA', () => BE.watchColl('chatSeen', collInto(this.seenA, mySeen), ['all', '==', true]));
+    sub('chatSeenM', () => BE.watchColl('chatSeen', collInto(this.seenM, mySeen), ['members', 'array-contains', ME.uid]));
+    sub('chatRooms', () => BE.watchColl('chatRooms', collInto(this.roomDocs), ['members', 'array-contains', ME.uid]));
+    sub('chatRoomAll', () => BE.watchDoc('chatRooms', 'all', d => { this.roomAll = d; scheduleRender(); }));
+  },
+  /* 사용자가 붙인 방 이름. 지정 대화는 참여자 목록이 방 id 와 맞는 문서만 인정 */
+  customName(r){
+    if(r.all) return (this.roomAll && String(this.roomAll.name || '').trim()) || '';
+    const d = this.roomDocs[r.id]; return d && Array.isArray(d.members) && this.roomId(d.members) === r.id ? String(d.name || '').trim() : '';
+  },
+  canRename(r){ return canAct() && (r.all ? isAdmin() : true); },
+  rename(r){
+    if(!this.canRename(r)) return;
+    openModal({ title:'대화방 이름', sub: r.all ? '전체 대화방의 이름입니다. 관리자·교수만 바꿀 수 있습니다.' : '이 이름은 참여자 모두에게 똑같이 보입니다. 비워 두면 참여자 이름으로 표시됩니다.',
+      body:'<div class="form">' + fld('이름', '<input name="name" maxlength="40" value="' + esc(this.customName(r)) + '" placeholder="' + esc(this.defTitle(r)) + '">', true) + '</div>',
+      buttons:[{ label:'취소' }, { label:'저장', cls:'primary', onClick:(md) => {
+        const name = String(readForm(md.el).name || '').trim().slice(0, 40);
+        const data = { name, all: !!r.all, members: r.all ? [] : r.members.slice().sort(), updatedBy: ME.uid, updatedAt: Date.now() };
+        dbSet('chatRooms', r.id, data).then(() => { if(r.all) this.roomAll = data; else this.roomDocs[r.id] = Object.assign({ id: r.id }, data); toast(name ? '방 이름을 바꿨습니다' : '기본 이름으로 되돌렸습니다'); render(); }).catch(e => toast('저장 실패: ' + errMsg(e), true));
+      } }] });
+  },
+  /* 읽음: 방 → { uid: 마지막으로 읽은 시각 } */
+  seenMap(room){ const o = {}; for(const s of vals(room === 'all' ? this.seenA : this.seenM)) if(s.chat === room && s.uid && typeof s.at === 'number') o[s.uid] = Math.max(o[s.uid] || 0, s.at); if(this.read[room]) o[ME.uid] = Math.max(o[ME.uid] || 0, this.read[room]); return o; },
+  pool(r, m){ return (r.all ? vals(S.users).filter(u => ROLE_KEYS.includes(u.role)).map(u => u.id) : r.members).filter(u => u !== m.uid); },
+  readers(r, m, sm){ sm = sm || this.seenMap(r.id); const p = this.pool(r, m); return { yes: p.filter(u => (sm[u] || 0) >= (m.at || 0)), no: p.filter(u => !((sm[u] || 0) >= (m.at || 0))) }; },
+  whoRead(mid){
+    const r = this.rooms().find(x => x.id === this.cur); if(!r) return; const m = r.list.find(x => x.id === mid); if(!m) return;
+    const { yes, no } = this.readers(r, m); const nm = a => a.length ? a.map(u => '<span class="chip">' + esc(this.uname(u)) + '</span>').join(' ') : '<span class="muted small">없음</span>';
+    openModal({ title:'읽음 확인', sub: esc(String(m.text).replace(/\s+/g, ' ').slice(0, 60)),
+      body:'<h4 style="margin:0 0 6px">읽음 ' + yes.length + '명</h4><div style="display:flex;gap:5px;flex-wrap:wrap">' + nm(yes) + '</div><h4 style="margin:18px 0 6px">안 읽음 ' + no.length + '명</h4><div style="display:flex;gap:5px;flex-wrap:wrap">' + nm(no) + '</div>' +
+        '<div class="hint" style="margin-top:14px">대화방을 열어 본 시각을 기준으로 표시합니다. v3.1로 바뀌기 전에 읽은 것은 "안 읽음"으로 보일 수 있습니다.</div>', noFocus:true });
   },
   roomId(uids){ return 'g_' + uids.slice().sort().join('_'); },
   msgs(room){ const src = room === 'all' ? vals(this.all) : vals(this.mine).filter(m => m.chat === room && (m.members || []).includes(ME.uid)); return src.sort((a, b) => (a.at || 0) - (b.at || 0)); },
@@ -4472,14 +4558,19 @@ const Chat = {
     return out;
   },
   uname(u, fallback){ const x = S.users[u]; return (x && x.name) || fallback || '(알 수 없음)'; },
-  title(r){ if(r.all) return '전체 대화방'; const o = r.members.filter(u => u !== ME.uid); return o.map(u => this.uname(u, (r.list.find(m => m.uid === u) || {}).name)).join(', ') || '나에게'; },
+  defTitle(r){ if(r.all) return '전체 대화방'; const o = r.members.filter(u => u !== ME.uid); return o.map(u => this.uname(u, (r.list.find(m => m.uid === u) || {}).name)).join(', ') || '나에게'; },
+  title(r){ return this.customName(r) || this.defTitle(r); },
+  /* 목록 아이콘 글자: 이름을 붙인 방은 앞 두 글자, 1:1은 성을 뺀 이름(성창현 → 창현) */
+  icon(r){ const c = this.customName(r); if(c) return c.slice(0, 2); if(r.all) return '전체'; if(r.members.length > 2) return r.members.length + '명'; const n = this.defTitle(r).trim(); return /^[가-힣]{3,4}$/.test(n) ? n.slice(-2) : n.slice(0, 2); },
   unread(r){ const t = this.read[r.id] || 0; return r.list.filter(m => m.uid !== ME.uid && (m.at || 0) > t).length; },
   unreadTotal(){ if(!ME) return 0; try{ return this.rooms().reduce((s, r) => s + this.unread(r), 0); }catch(e){ return 0; } },
   markRead(room){
     if(!room || PREVIEW || document.hidden) return;
     const l = this.msgs(room); const last = l.length ? l[l.length - 1].at || 0 : 0;
     if(last <= (this.read[room] || 0)) return;
-    this.read[room] = last; BE.set('chatRead', ME.uid, { [room]: last }, true).catch(() => {}); renderNav();
+    this.read[room] = last; renderNav();
+    const r = this.rooms().find(x => x.id === room); if(!r) return;
+    BE.set('chatSeen', room + '__' + ME.uid, { chat: room, all: !!r.all, members: r.all ? [] : r.members.slice().sort(), uid: ME.uid, name: ME.name, at: last }).catch(() => {});
   },
   people(){ return vals(S.users).filter(u => ROLE_KEYS.includes(u.role) && u.id !== ME.uid).sort((a, b) => String(a.name).localeCompare(String(b.name), 'ko')); },
   open(room){ this.cur = room; this.draft = ''; go('chat'); render(); },
@@ -4510,26 +4601,28 @@ const Chat = {
   },
   roomsHTML(rooms){
     return rooms.map(r => { const n = this.unread(r), l = r.last;
-      return '<button class="chat-room' + (r.id === this.cur ? ' on' : '') + '" data-room="' + esc(r.id) + '"><span class="chat-ic' + (r.all ? '' : ' g') + '">' + (r.all ? '전체' : r.members.length > 2 ? (r.members.length) + '명' : esc(this.title(r).slice(0, 2))) + '</span>' +
+      return '<button class="chat-room' + (r.id === this.cur ? ' on' : '') + '" data-room="' + esc(r.id) + '"><span class="chat-ic' + (r.all ? '' : ' g') + '">' + esc(this.icon(r)) + '</span>' +
         '<span class="ri"><div class="rn">' + esc(this.title(r)) + '</div><div class="rl">' + (l ? esc((l.uid === ME.uid ? '나: ' : r.all || r.members.length > 2 ? l.name + ': ' : '') + String(l.text).replace(/\s+/g, ' ').slice(0, 60)) : '아직 메시지가 없습니다') + '</div></span>' +
         '<span class="rt">' + (l ? esc(this.when(l.at)) : '') + (n ? '<br><span class="ru">' + (n > 99 ? '99+' : n) + '</span>' : '') + '</span></button>'; }).join('');
   },
   when(ts){ const d = new Date(ts), t = new Date(); return ymd(d) === ymd(t) ? pad2(d.getHours()) + ':' + pad2(d.getMinutes()) : (d.getMonth() + 1) + '/' + d.getDate(); },
   msgsHTML(r){
     if(!r.list.length) return '<div class="chat-empty">' + (r.all ? '연구실 구성원 모두가 보는 대화방입니다.<br>첫 메시지를 남겨 보세요.' : '아직 메시지가 없습니다.<br>이 대화는 참여자만 볼 수 있습니다.') + '</div>';
-    let h = '', day = '', prev = null;
+    let h = '', day = '', prev = null; const sm = this.seenMap(r.id);
     for(const m of r.list){
       const d = new Date(m.at || 0), ds = ymd(d);
       if(ds !== day){ day = ds; prev = null; h += '<div class="chat-day">' + d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + DOW[d.getDay()] + ')</div>'; }
       const me = m.uid === ME.uid, head = !me && (!prev || prev.uid !== m.uid);
       const canDel = me || (r.all && isAdmin());
       h += '<div class="chat-m' + (me ? ' me' : '') + '"><div>' + (head ? '<div class="who">' + esc(m.name || this.uname(m.uid)) + '</div>' : '') + '<div class="bub">' + esc(m.text) + '</div></div>' +
-        '<span class="tm">' + (canDel ? '<button class="del" data-mdel="' + esc(m.id) + '" title="메시지 삭제">삭제</button>' : '') + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + '</span></div>';
+        '<span class="tm">' + (canDel ? '<button class="del" data-mdel="' + esc(m.id) + '" title="메시지 삭제">삭제</button>' : '') +
+        (() => { const rd = this.readers(r, m, sm), tot = rd.yes.length + rd.no.length; return tot ? '<button class="rd' + (rd.no.length ? '' : ' allr') + '" data-mread="' + esc(m.id) + '" title="누가 읽었는지 보기">읽음 ' + rd.yes.length + (tot > 1 ? '/' + tot : '') + '</button>' : ''; })() +
+        pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + '</span></div>';
       prev = m;
     }
     return h;
   },
-  headHTML(r){ return '<button class="btn small chat-back" data-cback>‹ 목록</button><div style="min-width:0"><b>' + esc(this.title(r)) + '</b><div class="sub">' + (r.all ? '연구실 구성원 모두 · ' + vals(S.users).filter(u => ROLE_KEYS.includes(u.role)).length + '명' : '🔒 참여자만 볼 수 있음 · ' + r.members.map(u => this.uname(u)).join(', ')) + '</div></div>'; }
+  headHTML(r){ return '<button class="btn small chat-back" data-cback>‹ 목록</button><div style="min-width:0;flex:1"><b>' + esc(this.title(r)) + '</b>' + (this.canRename(r) ? ' <button class="chat-ren" data-cren title="대화방 이름 바꾸기">이름 변경</button>' : '') + '<div class="sub">' + (r.all ? '연구실 구성원 모두 · ' + vals(S.users).filter(u => ROLE_KEYS.includes(u.role)).length + '명' : '🔒 참여자만 볼 수 있음 · ' + r.members.map(u => this.uname(u)).join(', ')) + '</div></div>'; }
 };
 MOD.chat = {
   hdr(){ return canAct() ? '<button class="btn primary" data-act="cnew">＋ 새 대화</button>' : ''; },
@@ -4558,6 +4651,8 @@ MOD.chat = {
     if(act && act.dataset.act === 'cnew') return Chat.newRoom();
     if(act && act.dataset.act === 'csend') return Chat.send();
     if(e.target.closest('[data-cback]')){ Chat.cur = null; Chat.draft = ''; return render(); }
+    if(e.target.closest('[data-cren]')){ const r0 = Chat.rooms().find(x => x.id === Chat.cur); return r0 && Chat.rename(r0); }
+    const mr = e.target.closest('[data-mread]'); if(mr) return Chat.whoRead(mr.dataset.mread);
     const md = e.target.closest('[data-mdel]');
     if(md){ const id = md.dataset.mdel; return confirmBox('이 메시지를 삭제할까요? 모든 참여자의 화면에서 사라집니다.', '삭제', true).then(ok => { if(ok) dbDel('chatMsgs', id).catch(er => toast('삭제 실패: ' + errMsg(er), true)); }); }
     const rm = e.target.closest('[data-room]');
