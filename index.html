@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>첨단 메카트로닉스 실험실</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0c2a47">
+<meta name="theme-color" content="#f5f5f7">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="연구실">
@@ -637,6 +637,108 @@ h3{letter-spacing:-.015em}
 .bud,.bud-card,.fund-card{border-radius:var(--r-card)}
 .brand-t{white-space:normal;line-height:1.25;font-size:13px;font-weight:700}
 input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(11,74,128,.12)}
+
+  /* ================= v3.2 디자인: Apple 스타일 (밝은 단색 배경, 조작 요소만 유리 느낌) ================= */
+:root{--accent:#007aff;--accent2:#007aff;--accent-hover:#0066d6;--accent-soft:#e8f2ff;--accent-border:#b9d7ff;
+--bg:#f5f5f7;--card:#fff;--border:rgba(60,60,67,.12);--border2:rgba(60,60,67,.18);--text:#1d1d1f;--muted:#6e6e73;
+--danger:#ff3b30;--ok:#34c759;--side-bg1:#ececf0;--side-bg2:#ececf0;--r-card:18px;--r-btn:980px}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Apple SD Gothic Neo","Pretendard Variable","Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif !important;letter-spacing:-.016em;font-size:14px;background:var(--bg)}
+/* sidebar: macOS 소스 목록 */
+.sidebar{background:rgba(236,236,240,.86) !important;backdrop-filter:saturate(180%) blur(24px);color:#3a3a3c !important;border-right:1px solid rgba(60,60,67,.14)}
+.brand{padding:22px 18px 12px}
+.brand-logo{border-radius:9px !important;box-shadow:0 1px 3px rgba(0,0,0,.12) !important;width:34px;height:34px}
+.brand-t{color:#1d1d1f !important;font-weight:700 !important;font-size:13.5px !important;letter-spacing:-.02em}
+.brand-s{color:#8e8e93 !important;letter-spacing:.08em !important;font-weight:600}
+.nav-sec{color:#8e8e93 !important;font-size:11px !important;font-weight:600 !important;letter-spacing:0 !important;padding:16px 10px 5px !important}
+.side-nav{padding:2px 10px 10px}
+.side-nav button{color:#1d1d1f !important;font-weight:500 !important;font-size:13.5px;border-radius:8px !important;padding:7px 10px !important}
+.side-nav button svg{color:#007aff;opacity:1 !important}
+.side-nav button:hover{background:rgba(0,0,0,.05) !important}
+.side-nav button.active{background:#007aff !important;color:#fff !important;font-weight:600 !important}
+.side-nav button.active svg{color:#fff}
+.side-nav button.active::before{display:none !important}
+.side-nav button .cnt{background:#ff3b30 !important;border-radius:980px !important;font-weight:600;min-width:18px;text-align:center}
+.side-nav button.active .cnt{background:#fff !important;color:#007aff !important}
+.side-user{border-top:1px solid rgba(60,60,67,.14) !important}
+.side-user .su-name{color:#1d1d1f !important;font-weight:600 !important}.side-user .su-role{color:#8e8e93 !important}
+.side-user button{background:rgba(0,0,0,.06) !important;color:#1d1d1f !important;border-radius:980px !important;padding:6px 12px !important}
+.side-foot{color:#8e8e93 !important;border-top-color:rgba(60,60,67,.14) !important}
+/* top bar */
+header{background:rgba(245,245,247,.8) !important;backdrop-filter:saturate(180%) blur(20px) !important;border-bottom:1px solid rgba(60,60,67,.1) !important;padding:16px 28px !important}
+.page-title{font-size:22px !important;font-weight:700 !important;letter-spacing:-.03em !important}
+.hdr-btn{border:none !important;background:rgba(0,0,0,.06) !important;border-radius:980px !important;height:34px;min-width:34px}
+.mode-chip{border-radius:980px !important;background:rgba(0,0,0,.05) !important;color:#6e6e73 !important;font-weight:500 !important}
+.save-status{color:#8e8e93 !important}
+/* surfaces */
+.card,.me-tile,.cal,.chat,.bg-card,.notice,.bud,.bud-card{border:none !important;border-radius:18px !important;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04) !important;background:#fff}
+.card{padding:22px 24px !important}
+.card h3,h3{font-size:17px;font-weight:700;letter-spacing:-.025em}
+.me-tile{padding:16px 18px !important}.me-tile .ml{color:#6e6e73;font-weight:600}.me-tile .mv{font-weight:700;letter-spacing:-.03em}
+.me-tile:hover{transform:scale(1.015) !important;box-shadow:0 2px 4px rgba(0,0,0,.05),0 10px 28px rgba(0,0,0,.08) !important}
+.hello h2{font-size:28px !important;font-weight:700 !important;letter-spacing:-.035em !important}
+.modal,.auth-card{border-radius:22px !important;border:none !important;box-shadow:0 30px 80px rgba(0,0,0,.25) !important}
+.modal-bg{background:rgba(0,0,0,.28) !important;backdrop-filter:blur(8px)}
+/* controls */
+button.btn{border:none !important;background:rgba(0,0,0,.06) !important;color:#1d1d1f !important;border-radius:980px !important;font-weight:500 !important;padding:8px 16px !important;font-size:13.5px}
+button.btn.small{padding:6px 13px !important;font-size:12.5px}
+button.btn:hover{background:rgba(0,0,0,.1) !important}
+button.btn.primary{background:#007aff !important;color:#fff !important;box-shadow:none !important}
+button.btn.primary:hover{background:#0066d6 !important}
+button.btn.ghost-danger{background:rgba(255,59,48,.1) !important;color:#ff3b30 !important}
+.card h3 .more,.more{color:#007aff !important;font-weight:500 !important}
+input,select,textarea{border:none !important;background:rgba(118,118,128,.12) !important;border-radius:10px !important;padding:8px 12px;font-size:14px}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px rgba(0,122,255,.25) !important;outline:none}
+input[type=checkbox],input[type=radio]{background:initial !important;accent-color:#007aff}
+.seg{border:none !important;background:rgba(118,118,128,.12) !important;border-radius:9px !important;padding:2px;gap:0}
+.seg button{border:none !important;border-radius:7px !important;padding:5px 16px !important;color:#1d1d1f !important;font-weight:500 !important}
+.seg button.on{background:#fff !important;color:#1d1d1f !important;font-weight:600 !important;box-shadow:0 1px 3px rgba(0,0,0,.12),0 1px 1px rgba(0,0,0,.04)}
+.subtabs button,.fund-top .pchip{border:none !important;background:rgba(0,0,0,.06) !important;color:#1d1d1f !important;border-radius:980px !important;font-weight:500 !important;box-shadow:none !important}
+.subtabs button.active,.subtabs button.active.bank,.fund-top .pchip.on{background:#1d1d1f !important;color:#fff !important}
+.chip,.badge{border-radius:980px !important;font-weight:500 !important;background:rgba(118,118,128,.12);color:#3a3a3c}
+.cal-legend .chip{border-radius:980px !important;border:none !important;background:rgba(0,0,0,.06);color:#1d1d1f;padding:6px 13px;font-weight:500 !important}
+.cal-legend .chip.on{background:#007aff !important;color:#fff !important}
+.alert{border:none !important;border-radius:14px !important;background:rgba(0,122,255,.08) !important;color:#1d1d1f !important;padding:13px 18px !important}
+.alert.warn{background:rgba(255,149,0,.12) !important}
+/* calendar */
+.cal{overflow:hidden}.cal-head{background:#fff !important;border-bottom:1px solid rgba(60,60,67,.1) !important}
+.cal-head div{font-weight:600;color:#8e8e93;font-size:12px}
+.cal-day{border-color:rgba(60,60,67,.08) !important}
+.cal-day.today .dn{background:#ff3b30 !important;color:#fff !important;border-radius:50% !important;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;padding:0 !important}
+.ev{border-radius:5px !important;font-weight:500}.ev.lab{box-shadow:none !important;font-weight:600}
+.wk-col.today .wk-h b{background:#ff3b30 !important;border-radius:50% !important;width:30px;height:30px;padding:0 !important;display:flex !important;align-items:center;justify-content:center}
+.wk-item{border-radius:7px !important}
+/* chat: 메시지 앱 느낌 */
+.chat-side{background:#f9f9fb !important;border-right:1px solid rgba(60,60,67,.1) !important}
+.chat-room{border-bottom:none !important;border-radius:12px;margin:3px 8px;width:calc(100% - 16px) !important;padding:10px !important}
+.chat-room.on{background:#007aff !important;color:#fff !important}.chat-room.on .rl,.chat-room.on .rt{color:rgba(255,255,255,.8) !important}
+.chat-ic{border-radius:50% !important;width:40px !important;height:40px !important;background:linear-gradient(180deg,#a8adb8,#8a8f9b) !important;font-weight:600 !important}
+.chat-room.on .chat-ic{background:rgba(255,255,255,.25) !important}
+.chat-room .ru{background:#007aff !important;border-radius:980px !important}.chat-room.on .ru{background:#fff !important;color:#007aff !important}
+.chat-head{border-bottom:1px solid rgba(60,60,67,.1) !important;background:rgba(255,255,255,.8)}
+.chat-msgs{background:#fff !important;gap:4px !important}
+.chat-day{background:none !important;color:#8e8e93 !important;font-weight:500}
+.chat-m .bub{border:none !important;background:#e9e9eb !important;color:#1d1d1f;border-radius:18px !important;padding:8px 14px !important;font-size:14.5px}
+.chat-m.me .bub{background:#007aff !important;color:#fff !important}
+.chat-in{border-top:none !important;padding:10px 14px 14px !important}
+.chat-in textarea{border:1px solid rgba(60,60,67,.2) !important;background:#fff !important;border-radius:20px !important;padding:9px 16px !important}
+.notice{padding:16px 20px !important}.tbl th{color:#8e8e93;font-weight:600}
+/* ---- 유리 느낌은 버튼·칩·전환 스위치 같은 조작 요소에만 (배경과 카드는 단색) ---- */
+button.btn,.hdr-btn,.side-user button,.cal-legend .chip,.subtabs button,.fund-top .pchip{background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.62)) !important;border:1px solid rgba(255,255,255,.9) !important;
+  box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.03),0 0 0 .5px rgba(0,0,0,.08),0 2px 6px rgba(0,0,0,.07) !important;backdrop-filter:blur(14px) saturate(180%);-webkit-backdrop-filter:blur(14px) saturate(180%);color:#1d1d1f !important;transition:transform .12s,box-shadow .12s,background .12s}
+button.btn:hover,.hdr-btn:hover,.cal-legend .chip:hover,.subtabs button:hover,.fund-top .pchip:hover{background:linear-gradient(180deg,#fff,rgba(255,255,255,.8)) !important;box-shadow:inset 0 1px 0 #fff,0 0 0 .5px rgba(0,0,0,.1),0 4px 12px rgba(0,0,0,.1) !important}
+button.btn:active{transform:scale(.97)}
+button.btn.primary,.cal-legend .chip.on{background:linear-gradient(180deg,rgba(52,156,255,.96),rgba(0,113,245,.96)) !important;border:1px solid rgba(255,255,255,.35) !important;color:#fff !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.08),0 0 0 .5px rgba(0,90,200,.5),0 4px 12px rgba(0,113,245,.28) !important}
+button.btn.primary:hover{background:linear-gradient(180deg,rgba(70,165,255,1),rgba(10,120,250,1)) !important}
+button.btn.ghost-danger{background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,240,239,.75)) !important;color:#ff3b30 !important}
+.subtabs button.active,.subtabs button.active.bank,.fund-top .pchip.on{background:linear-gradient(180deg,rgba(60,60,64,.95),rgba(29,29,31,.95)) !important;border:1px solid rgba(255,255,255,.18) !important;color:#fff !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 10px rgba(0,0,0,.2) !important}
+.seg{background:rgba(118,118,128,.14) !important;border:none !important;border-radius:980px !important;padding:3px !important;box-shadow:inset 0 1px 2px rgba(0,0,0,.06)}
+.seg button{border-radius:980px !important}
+.seg button.on{background:linear-gradient(180deg,#fff,rgba(255,255,255,.85)) !important;box-shadow:inset 0 1px 0 #fff,0 0 0 .5px rgba(0,0,0,.06),0 2px 6px rgba(0,0,0,.12) !important}
+.side-nav button.active{background:linear-gradient(180deg,rgba(52,156,255,.96),rgba(0,113,245,.96)) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 10px rgba(0,113,245,.25)}
+.mode-chip{background:rgba(0,0,0,.05) !important;border:none !important}
+button.btn{white-space:nowrap}
+@media (max-width:760px){ .alert{display:block !important;line-height:1.6} .alert .btn{display:block;margin:10px 0 0 auto} }
 </style>
 </head>
 <body>
@@ -745,7 +847,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(11,74,128,.12)
 const FIREBASE_CONFIG = { apiKey: "AIzaSyD21dnh8GrazqmNvQPXLrOCOLqs4j9o4tg", authDomain: "aml-mag.firebaseapp.com", projectId: "aml-mag", storageBucket: "aml-mag.firebasestorage.app", messagingSenderId: "1051520639327", appId: "1:1051520639327:web:df6b9f48250082c66e56ea", measurementId: "G-XY3QST8EHJ" };
 /* ▲▲▲ ───────────────────────────────────────────────────────────────── ▲▲▲ */
 
-const APP_VERSION = '3.1';
+const APP_VERSION = '3.2';
 const SDK_BASE = window.LABHUB_SDK_BASE || 'https://www.gstatic.com/firebasejs/10.12.2/';
 const LS_MODE = 'labhub-mode';
 const LS_FBCFG = 'labhub-fbconfig';
