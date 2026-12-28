@@ -379,6 +379,12 @@
   .cal-head div:first-child,.cal-day.sun .dn{color:#dc2626}
   .cal-head div:last-child,.cal-day.sat .dn{color:#2563eb}
   .cal-grid{display:grid;grid-template-columns:repeat(7,1fr)}
+  .vat-l{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted);margin-top:3px;white-space:nowrap;cursor:pointer}
+  .vat-l input{width:13px !important;height:13px !important;margin:0 !important;padding:0 !important;flex:0 0 13px} .vat-s{font-size:11px;color:var(--accent);font-weight:600;white-space:nowrap;min-height:0}
+  .log-row{display:grid;grid-template-columns:118px 92px 1fr;gap:12px;padding:11px 0;border-bottom:1px solid rgba(60,60,67,.1);font-size:13px;align-items:start}
+  .log-row .lt{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap} .log-row .ln{font-weight:600}
+  .log-row .ld{color:#3a3a3c;font-size:12.5px;line-height:1.6;margin-top:3px;overflow-wrap:anywhere}
+  @media (max-width:760px){ .log-row{grid-template-columns:1fr;gap:2px} }
   .chat{display:grid;grid-template-columns:270px minmax(0,1fr);height:calc(100vh - 150px);height:calc(100dvh - 150px);min-height:380px;background:#fff;border:1px solid var(--border);border-radius:16px;overflow:hidden}
   .chat-side{border-right:1px solid var(--border);display:flex;flex-direction:column;min-height:0;background:#fafbfe}
   .chat-side .top{padding:12px;border-bottom:1px solid var(--border)}
@@ -847,7 +853,7 @@ button.btn{white-space:nowrap}
 const FIREBASE_CONFIG = { apiKey: "AIzaSyD21dnh8GrazqmNvQPXLrOCOLqs4j9o4tg", authDomain: "aml-mag.firebaseapp.com", projectId: "aml-mag", storageBucket: "aml-mag.firebasestorage.app", messagingSenderId: "1051520639327", appId: "1:1051520639327:web:df6b9f48250082c66e56ea", measurementId: "G-XY3QST8EHJ" };
 /* ▲▲▲ ───────────────────────────────────────────────────────────────── ▲▲▲ */
 
-const APP_VERSION = '3.2';
+const APP_VERSION = '3.3';
 const SDK_BASE = window.LABHUB_SDK_BASE || 'https://www.gstatic.com/firebasejs/10.12.2/';
 const LS_MODE = 'labhub-mode';
 const LS_FBCFG = 'labhub-fbconfig';
@@ -1066,7 +1072,7 @@ function makeDemoBackend(){
   const save = () => { clearTimeout(saveT); saveT = setTimeout(() => {
     try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){ toast('브라우저 저장 공간이 부족합니다 — 백업 후 정리하세요', true); }
   }, 120); };
-  const match = (w, d) => !w || (w[1] === '==' ? d[w[0]] === w[2] : w[1] === 'array-contains' ? Array.isArray(d[w[0]]) && d[w[0]].includes(w[2]) : true);
+  const match = (w, d) => !w || (w[1] === '==' ? d[w[0]] === w[2] : w[1] === 'array-contains' ? Array.isArray(d[w[0]]) && d[w[0]].includes(w[2]) : w[1] === '>=' ? d[w[0]] >= w[2] : true);
   function notify(coll, id, before, after){
     for(const l of ls){
       if(l.coll !== coll) continue;
@@ -1187,13 +1193,104 @@ function track(p, okMsg){
   });
 }
 /* 저장이 끝나면 Push.changed 로 '무엇이 바뀌었는지' 알려 즉시 알림을 보낼 수 있게 함 (저장 전 상태를 미리 잡아 둠) */
+/* 연구비 잔액에 반영하는 금액: '부가세 포함'에 체크한 내역은 공급가액(÷1.1, 원 단위 반올림)만 */
+const fundSupply = e => { const a = Number(e && e.amount) || 0; return e && e.vat ? Math.round(a / 1.1) : a; };
 const _prev = (c, id) => { try{ return S[c] && S[c][id] ? clone(S[c][id]) : null; }catch(e){ return null; } };
 const _told = (c, id, a, b) => { try{ Push.changed(c, id, a, b); }catch(e){ console.warn('push hook', e); } };
-const dbSet = (c, id, d, merge) => { const a = _prev(c, id); return track(BE.set(c, id, d, merge)).then(r => { _told(c, id, a, merge && a ? Object.assign({}, a, d) : d); return r; }); };
-const dbUpdate = (c, id, d) => { const a = _prev(c, id); return track(BE.update(c, id, d)).then(r => { _told(c, id, a, Object.assign({}, a, d)); return r; }); };
-const dbDel = (c, id) => { const a = _prev(c, id); return track(BE.del(c, id)).then(r => { _told(c, id, a, null); return r; }); };
-const dbBatch = ops => { const pre = ops.length <= 4 ? ops.map(o => _prev(o.coll, o.id)) : null;      /* 복원처럼 한꺼번에 많이 쓰는 경우는 알리지 않음 */
-  return track(BE.batch(ops)).then(r => { if(pre) ops.forEach((o, i) => _told(o.coll, o.id, pre[i], o.op === 'del' ? null : o.op === 'update' || o.merge ? Object.assign({}, pre[i], o.data) : o.data)); return r; }); };
+
+/* ================= 변경 기록 (관리자·교수만 열람) =================
+   - 저장·수정·삭제할 때마다 logs/{id} 에 '누가, 언제, 무엇을, 어떻게' 를 한 줄 남김
+   - 남기지 않는 것: 비밀 개인 일정, 내 할 일, 메신저, 읽음 표시, 알림 설정 */
+const Audit = {
+  items:{}, f:{ coll:'', who:'', q:'' },
+  SKIP: ['planner','chatMsgs','chatSeen','chatRooms','chatRead','pushSubs','logs'],
+  NAME: { notices:'공지사항', noticeComments:'공지 댓글', events:'일정', timetables:'시간표', deadlines:'마감', achievements:'성과', minutes:'발표 순서', fundProjects:'연구비 과제', fundBatches:'연구비 차수',
+          equipment:'장비', reservations:'장비 예약', supplies:'소모품', purchases:'구매 요청', suggestions:'건의사항', directory:'연락처·링크', users:'계정', settings:'설정' },
+  KEY: { title:'제목', body:'내용', text:'내용', start:'시작일', end:'종료일', startTime:'시작 시간', endTime:'종료 시간', allDay:'종일', location:'장소', attendees:'참여 인원', cat:'분류', status:'상태', date:'날짜', time:'시간',
+         amount:'금액', desc:'증빙내역', item:'비목', form:'내역서식', user:'사용자', writer:'작성자', role:'역할', name:'이름', pinned:'상단 고정', reply:'답변', to:'받는 사람', ready:'신청가능', applied:'신청(교수님)',
+         rejected:'반려', rejectReason:'반려 사유', reqNo:'신청번호', month:'월', budgets:'비목 예산', budget:'연구비', written:'작성', vat:'부가세 포함', evSales:'매출전표', evTrade:'거래명세서', evPhoto:'검수사진', evEtc:'기타 증빙',
+         files:'첨부', owners:'담당자', memo:'메모', qty:'수량', link:'링크', url:'주소', visibility:'공개 범위', type:'구분', repeat:'반복', repeatUntil:'반복 종료', perms:'메뉴 권한', roster:'명단', labName:'연구실 이름',
+         semester:'학기', lockDelete:'삭제 잠금', short:'메뉴 이름', code:'과제번호', org:'지원기관', manager:'책임자', period:'기간', kind:'종류', phone:'전화', email:'이메일', position:'직위', color:'색' },
+  IGN: ['updatedAt','createdAt','readBy','order','gUpdated','gSyncedAt','gid','id','likes','lastBackupAt','updatedBy'],
+  v(x){ if(x === true) return '예'; if(x === false) return '아니오'; if(x == null || x === '') return '(없음)'; if(Array.isArray(x)) return x.length ? x.map(y => typeof y === 'object' && y ? (y.name || y.title || '…') : String(y)).join(', ').slice(0, 60) : '(없음)';
+        if(typeof x === 'object') return '(변경됨)'; if(typeof x === 'number') return x.toLocaleString('ko-KR'); const s = String(x).replace(/\s+/g, ' '); return s.length > 50 ? s.slice(0, 48) + '…' : s; },
+  k(key){ return this.KEY[key] || key; },
+  diff(a, b, skip){
+    const out = []; a = a || {}; b = b || {};
+    for(const key of Array.from(new Set(Object.keys(a).concat(Object.keys(b))))){
+      if(this.IGN.includes(key) || (skip && skip.includes(key))) continue;
+      const x = a[key], y = b[key]; if(stableJSON(x === undefined ? null : x) === stableJSON(y === undefined ? null : y)) continue;
+      if((x == null || x === '' || x === false) && (y == null || y === '' || y === false)) continue;
+      out.push(this.k(key) + ': ' + (typeof x === 'object' && x && !Array.isArray(x) ? '변경됨' : this.v(x) + ' → ' + this.v(y)));
+    }
+    return out;
+  },
+  title(c, d){ if(!d) return ''; if(c === 'users') return d.name || d.email || ''; if(c === 'settings') return ''; return String(d.title || d.name || d.item || d.short || d.text || d.desc || '').replace(/\s+/g, ' ').slice(0, 60); },
+  entryName(e){ return (e.desc || e.item || '이름 없는 내역') + (Number(e.amount) ? ' ' + fmt(e.amount) + '원' : ''); },
+  lines(c, a, b){
+    if(!a) return []; if(!b) return [];
+    if(c !== 'fundBatches') return this.diff(a, b);
+    const out = this.diff(a, b, ['entries']); const A = {}, B = {};
+    (a.entries || []).forEach(e => A[e.id] = e); (b.entries || []).forEach(e => B[e.id] = e);
+    for(const id in B){ if(!A[id]){ if(B[id].desc || B[id].amount || (B[id].files || []).length) out.push('내역 추가: ' + this.entryName(B[id])); else out.push('빈 줄 추가'); } else { const d = this.diff(A[id], B[id], ['createdUid']); if(d.length) out.push('내역 [' + this.entryName(A[id]) + '] ' + d.join(' / ')); } }
+    for(const id in A) if(!B[id]) out.push('내역 삭제: ' + this.entryName(A[id]));
+    return out;
+  },
+  /* 저장이 끝난 뒤 호출 (a: 저장 전, b: 저장 후, 삭제면 null) */
+  log(c, id, a, b){
+    try{
+      if(!ME || PREVIEW || this.SKIP.includes(c) || !this.NAME[c]) return;
+      const d = b || a;
+      if(!d){ if(c === 'events') return;      /* 지우기 전 내용을 모르는 일정은 비밀 일정일 수 있어 남기지 않음 */
+        BE.set('logs', newId(), { at: Date.now(), uid: ME.uid, name: ME.name, coll: c, docId: String(id).slice(0, 200), op: '삭제', title: '', lines: [] }).catch(() => {}); return; }
+      if(c === 'events' && d.type === 'personal' && d.visibility === 'private') return;
+      const op = !a ? '추가' : !b ? '삭제' : '수정';
+      let lines = this.lines(c, a, b); if(op === '수정' && !lines.length) return;
+      if(lines.length > 12) lines = lines.slice(0, 12).concat(['… 외 ' + (lines.length - 12) + '건']);
+      BE.set('logs', newId(), { at: Date.now(), uid: ME.uid, name: ME.name, coll: c, docId: String(id).slice(0, 200), op, title: this.title(c, d), lines: lines.map(s => s.slice(0, 220)) }).catch(() => {});
+    }catch(e){ console.warn('audit', e); }
+  },
+  bulk(n){ try{ if(ME && !PREVIEW) BE.set('logs', newId(), { at: Date.now(), uid: ME.uid, name: ME.name, coll: 'bulk', docId: '', op: '일괄', title: n + '건을 한꺼번에 저장 (복원·불러오기 등)', lines: [] }).catch(() => {}); }catch(e){} },
+  start(){ if(isAdmin()) sub('logs', () => BE.watchColl('logs', collInto(this.items), ['at', '>=', Date.now() - 30 * 86400000])); },
+  list(){
+    const f = this.f; const q = f.q.trim();
+    return vals(this.items).filter(x => (!f.coll || x.coll === f.coll) && (!f.who || x.name === f.who) && (!q || (x.title + ' ' + (x.lines || []).join(' ') + ' ' + x.name).includes(q))).sort((x, y) => (y.at || 0) - (x.at || 0));
+  },
+  render(){
+    this.start();
+    const all = vals(this.items), list = this.list(), f = this.f;
+    const colls = Array.from(new Set(all.map(x => x.coll))).filter(c => this.NAME[c]), whos = Array.from(new Set(all.map(x => x.name))).sort((a, b) => String(a).localeCompare(String(b), 'ko'));
+    const opCls = { '추가':'ok', '삭제':'warn', '수정':'', '일괄':'' };
+    let h = '<div class="hint" style="margin-bottom:12px">누가 언제 무엇을 추가·수정·삭제했는지 최근 30일 기록입니다. 관리자와 교수만 볼 수 있습니다. 비밀 개인 일정, 내 할 일, 메신저 대화는 기록하지 않습니다.</div>' +
+      '<div class="toolbar"><select data-lf="coll"><option value="">모든 메뉴</option>' + colls.map(c => opt(c, this.NAME[c], f.coll)).join('') + '</select>' +
+      '<select data-lf="who"><option value="">모든 사람</option>' + whos.map(n => opt(n, n, f.who)).join('') + '</select>' +
+      '<input data-lq placeholder="내용 검색" value="' + esc(f.q) + '" style="width:200px"><span class="sp"></span><span class="small muted">' + list.length + '건</span>' +
+      (isRoot() ? '<button class="btn small" data-act="logclean" title="30일이 지난 기록을 서버에서 지웁니다">오래된 기록 정리</button>' : '') + '</div>';
+    if(!list.length) return h + '<div class="empty">' + (all.length ? '조건에 맞는 기록이 없습니다.' : '아직 기록이 없습니다. v3.3부터 저장되는 변경 사항이 여기에 쌓입니다.') + '</div>';
+    h += '<div class="card" style="padding-top:8px !important;padding-bottom:8px !important">' + list.slice(0, 300).map(x =>
+      '<div class="log-row"><div class="lt">' + esc(fmtTs(x.at)) + '</div><div class="ln">' + esc(x.name || '') + '</div><div><span class="chip ' + (opCls[x.op] || '') + '">' + esc(x.op) + '</span> <b>' + esc(this.NAME[x.coll] || '여러 항목') + '</b>' +
+      (x.title ? ' · ' + esc(x.title) : '') + ((x.lines || []).length ? '<div class="ld">' + x.lines.map(esc).join('<br>') + '</div>' : '') + '</div></div>').join('') +
+      (list.length > 300 ? '<div class="hint" style="padding:10px 0">최근 300건만 표시합니다. 위의 조건으로 좁혀 보세요.</div>' : '') + '</div>';
+    return h;
+  },
+  async clean(){
+    if(!isRoot()) return;
+    if(!(await confirmBox('30일이 지난 변경 기록을 서버에서 지울까요? 지운 기록은 되돌릴 수 없습니다.', '정리', true))) return;
+    try{ const all = await BE.list('logs'); const cut = Date.now() - 30 * 86400000; const old = all.filter(x => !(x.data.at >= cut));
+      if(!old.length) return toast('지울 기록이 없습니다');
+      await BE.batch(old.map(x => ({ op:'del', coll:'logs', id:x.id }))); toast(old.length + '건을 지웠습니다'); }
+    catch(e){ toast('정리 실패: ' + errMsg(e), true); }
+  }
+};
+const _aud = (c, id, a, b) => { try{ Audit.log(c, id, a, b); }catch(e){} };
+const dbSet = (c, id, d, merge) => { const a = _prev(c, id); return track(BE.set(c, id, d, merge)).then(r => { const nb = merge && a ? Object.assign({}, a, d) : d; _told(c, id, a, nb); _aud(c, id, a, nb); return r; }); };
+const dbUpdate = (c, id, d) => { const a = _prev(c, id); return track(BE.update(c, id, d)).then(r => { const nb = Object.assign({}, a, d); _told(c, id, a, nb); _aud(c, id, a, nb); return r; }); };
+const dbDel = (c, id) => { const a = _prev(c, id); return track(BE.del(c, id)).then(r => { _told(c, id, a, null); _aud(c, id, a, null); return r; }); };
+const dbBatch = ops => { const pre = ops.length <= 12 ? ops.map(o => _prev(o.coll, o.id)) : null;      /* 복원처럼 한꺼번에 많이 쓰는 경우는 알리지 않고, 기록도 한 줄만 남김 */
+  return track(BE.batch(ops)).then(r => {
+    if(pre) ops.forEach((o, i) => { const nb = o.op === 'del' ? null : o.op === 'update' || o.merge ? Object.assign({}, pre[i], o.data) : o.data; if(ops.length <= 4) _told(o.coll, o.id, pre[i], nb); _aud(o.coll, o.id, pre[i], nb); });
+    else Audit.bulk(ops.length);
+    return r; }); };
 const newId = () => BE.newId();
 
 /* ---------------- 구독 (실시간 데이터) ---------------- */
@@ -1532,7 +1629,7 @@ function startApp(){
   if(isAdmin()) setTimeout(() => Backup.autoSnapshot(), 8000);
 }
 function teardownApp(){
-  APP_STARTED = false; unsubAll(); permSig = ''; Chat.reset();
+  APP_STARTED = false; unsubAll(); permSig = ''; Chat.reset(); for(const k in Audit.items) delete Audit.items[k];
   for(const k of ['users','notices','events','timetables','deadlines','minutes','fundProjects','fundBatches','equipment','reservations','supplies','purchases','suggestions','achievements','noticeComments','planner','directory']) for(const id in S[k]) delete S[k][id];
   for(const k in evShared) delete evShared[k]; for(const k in evMine) delete evMine[k];
   S.app = null; S.presentation = null; S.appLoaded = false;
@@ -1707,7 +1804,7 @@ MOD.dashboard = {
       const ready = bs.filter(b => b.ready && !b.applied).length, rej = bs.filter(b => b.rejected).length;
       const notWritten = bs.reduce((a, b) => a + (b.entries || []).filter(e => !e.written).length, 0);
       const m = todayStr().slice(0, 7);
-      const sumM = bs.filter(b => b.month === m && !b.rejected).reduce((a, b) => a + (b.entries || []).reduce((x, e) => x + (Number(e.amount) || 0), 0), 0);
+      const sumM = bs.filter(b => b.month === m && !b.rejected).reduce((a, b) => a + (b.entries || []).reduce((x, e) => x + fundSupply(e), 0), 0);
       cards.push('<div class="card"><h3>₩ 연구비 지급신청<button class="more" data-go="fund">열기 ›</button></h3>' +
         '<div class="stats" style="margin:0;grid-template-columns:repeat(2,1fr)">' +
         '<div class="stat"><div class="sl"><span class="dot" style="background:#1d4ed8"></span>신청가능·미신청</div><div class="sv">' + ready + '<span class="su">차수</span></div></div>' +
@@ -2721,7 +2818,7 @@ MOD.minutes = {
 const GROUPS = ['교수','대학원생','학부생','기타'];
 MOD.admin = {
   tab: 'members',
-  hdr(){ return '<div class="seg">' + [['members','계정 · 승인'],['roster','명단'],['perms','메뉴 권한'],['system','잠금 · 연동'],['lab','연구실 정보'],['backup','백업 · 복원']].map(([k, l]) => '<button data-tab="' + k + '" class="' + (this.tab === k ? 'on' : '') + '">' + l + '</button>').join('') + '</div>'; },
+  hdr(){ return '<div class="seg">' + [['members','계정 · 승인'],['roster','명단'],['perms','메뉴 권한'],['system','잠금 · 연동'],['lab','연구실 정보'],['log','변경 기록'],['backup','백업 · 복원']].map(([k, l]) => '<button data-tab="' + k + '" class="' + (this.tab === k ? 'on' : '') + '">' + l + '</button>').join('') + '</div>'; },
   render(){ return this.tab === 'backup' ? MOD.backup.render() : this[this.tab](); },
   system(){
     const a = S.app || {};
@@ -2803,6 +2900,7 @@ MOD.admin = {
     h += '</tbody></table><div style="display:flex;gap:8px;margin-top:14px"><button class="btn primary" data-act="saveperm">권한 저장</button><button class="btn" data-act="resetperm">기본값으로</button></div></div>';
     return h;
   },
+  log(){ return Audit.render(); },
   lab(){
     const a = S.app || {};
     return '<div class="card" style="max-width:640px"><h3>연구실 정보</h3><div class="form">' +
@@ -2816,6 +2914,7 @@ MOD.admin = {
   onclick(e){
     const tb = e.target.closest('[data-tab]'); if(tb){ this.tab = tb.dataset.tab; return render(); }
     if(this.tab === 'backup') return MOD.backup.onclick(e);
+    if(this.tab === 'log'){ const lc = e.target.closest('[data-act="logclean"]'); if(lc) Audit.clean(); return; }
     const ap = e.target.closest('[data-approve]');
     if(ap){
       const id = ap.dataset.approve; const role = $('[data-aprole="' + id + '"]').value; const u = S.users[id];
@@ -2862,6 +2961,7 @@ MOD.admin = {
   onchange(e){
     const t = e.target;
     if(this.tab === 'backup') return MOD.backup.onchange && MOD.backup.onchange(e);
+    if(this.tab === 'log'){ const lf = e.target.closest('[data-lf]'); if(lf){ Audit.f[lf.dataset.lf] = lf.value; render(); } else if(e.target.dataset.lq !== undefined){ Audit.f.q = e.target.value; render(); } return; }
     if(t.dataset.sys){ const k = t.dataset.sys, v = t.checked; S.app = Object.assign({}, S.app, { [k]: v }); dbSet('settings', 'app', { [k]: v }, true).then(() => toast(k === 'lockDelete' ? (v ? '삭제 잠금을 켰습니다' : '삭제 잠금을 껐습니다 — 편집 권한자는 모두 삭제할 수 있습니다') : '저장했습니다')); return; }
     if(t.dataset.uf){
       const v = t.value.trim(); if(t.dataset.uf === 'name' && !v) return;
@@ -3131,7 +3231,7 @@ const Fund = (() => {
     let sum = 0;
     for(const b of state.batches){
       if(b.projectId !== projectId || b.rejected) continue;
-      for(const e of (b.entries || [])) if(String(e.item || '').trim() === item) sum += Number(e.amount) || 0;
+      for(const e of (b.entries || [])) if(String(e.item || '').trim() === item) sum += fundSupply(e);
     }
     return sum;
   }
@@ -3193,7 +3293,8 @@ const Fund = (() => {
         h += '<td><input data-ef="form" data-sugg="form" autocomplete="off" value="' + esc(e.form) + '"></td>';
         h += '<td><input data-ef="item" data-sugg="item" autocomplete="off" value="' + esc(e.item) + '"></td>';
         h += '<td><input data-ef="date" type="date" value="' + esc(e.date) + '"></td>';
-        h += '<td><input data-ef="amount" class="amount" value="' + (e.amount ? fmt(e.amount) : '') + '" placeholder="0"></td>';
+        h += '<td><input data-ef="amount" class="amount" value="' + (e.amount ? fmt(e.amount) : '') + '" placeholder="0">' +
+             '<label class="vat-l" title="체크하면 연구비 잔액에는 부가세를 뺀 공급가액만 반영됩니다"><input type="checkbox" data-ef="vat"' + (e.vat ? ' checked' : '') + '>부가세 포함</label><div class="vat-s">' + (e.vat && e.amount ? '공급가액 ' + fmt(fundSupply(e)) : '') + '</div></td>';
         h += '<td><input data-ef="desc" value="' + esc(e.desc) + '" placeholder="증빙내역"></td>';
         h += '<td><input data-ef="user" value="' + esc(e.user) + '"></td>';
         h += '<td><input data-ef="writer" value="' + esc(e.writer) + '"></td>';
@@ -3293,7 +3394,7 @@ const Fund = (() => {
   /* 과제별 예산 현황 — 비목 예산 대비 집행액·잔액 (반려 차수 제외, 전체 기간) */
   function budgetRows(p){
     const m = {}; let spent = 0;
-    for(const b of state.batches){ if(b.projectId !== p.id || b.rejected) continue; for(const e of (b.entries || [])){ const it = String(e.item || '').trim() || '(비목 미지정)'; const a = Number(e.amount) || 0; m[it] = (m[it] || 0) + a; spent += a; } }
+    for(const b of state.batches){ if(b.projectId !== p.id || b.rejected) continue; for(const e of (b.entries || [])){ const it = String(e.item || '').trim() || '(비목 미지정)'; const a = fundSupply(e); m[it] = (m[it] || 0) + a; spent += a; } }
     const buds = p.budgets || {}; const items = Object.keys(buds); for(const it in m) if(!items.includes(it)) items.push(it);
     const rows = items.map(it => { const has = Object.prototype.hasOwnProperty.call(buds, it) && Number(buds[it]) > 0; const budget = Number(buds[it]) || 0, sp = m[it] || 0; return { item: it, has, budget, spent: sp, remain: budget - sp, rate: budget ? sp / budget : null }; });
     const budget = rows.reduce((a, r) => a + r.budget, 0);
@@ -3502,9 +3603,11 @@ const Fund = (() => {
           e.amount = parseAmount(t.value); t.value = e.amount ? fmt(e.amount) : '';
           const sum = batchSum(b); const badge = batchEl.querySelector('.badge.sum'); if(badge) badge.textContent = fmt(sum) + '원';
           const foot = batchEl.querySelector('tfoot td.num'); if(foot) foot.textContent = fmt(sum);
+          const vs0 = tr.querySelector('.vat-s'); if(vs0) vs0.textContent = e.vat && e.amount ? '공급가액 ' + fmt(fundSupply(e)) : '';
           persist(); refreshBudgets(); scheduleAutoTidy(); return;
         }
         if(t.type === 'checkbox') e[f] = t.checked; else e[f] = t.value;
+        if(f === 'vat'){ const vs = tr.querySelector('.vat-s'); if(vs) vs.textContent = e.vat && e.amount ? '공급가액 ' + fmt(fundSupply(e)) : ''; refreshBudgets(); }
         persist();
         if(f === 'item') refreshBudgets();
         if(f === 'date' || f === 'desc' || f === 'item') scheduleAutoTidy();
@@ -4036,6 +4139,7 @@ const UNINSTALL_BAT_B64 = 'QGVjaG8gb2ZmDQpjaGNwIDk0OSA+bnVsDQpyZWcgZGVsZXRlICJIS
         fld('예산비목', '<input name="item" list="qItems" autocomplete="off" value="' + esc(last.item || '') + '"><datalist id="qItems"></datalist>') +
         fld('내역서식', '<input name="form" list="qForms" autocomplete="off" value="' + esc(last.form || '') + '"><datalist id="qForms">' + SUGGESTIONS.form.map(x => '<option value="' + esc(x) + '">').join('') + '</datalist>') +
         fld('사용날짜', '<input type="date" name="date" value="' + todayStr() + '">') + fld('증빙금액 (원)', '<input name="amount" inputmode="numeric" placeholder="0">') +
+        '<div class="full" style="margin-top:-4px"><label class="chk"><input type="checkbox" id="qVat"> 부가세 포함 금액 <span class="muted small" id="qVatHint">— 체크하면 연구비 잔액에는 공급가액(금액 ÷ 1.1)만 반영됩니다</span></label></div>' +
         fld('증빙내역', '<input name="desc" placeholder="예: 3D 프린터 필라멘트">', true) +
         fld('사용자', '<input name="user" list="qUsers" value="' + esc(last.user || ME.name) + '"><datalist id="qUsers">' + rosterNames().map(n => '<option value="' + esc(n) + '">').join('') + '</datalist>') +
         fld('작성자', '<input name="writer" value="' + esc(ME.name) + '">') + '</div>' +
@@ -4118,7 +4222,7 @@ const UNINSTALL_BAT_B64 = 'QGVjaG8gb2ZmDQpjaGNwIDk0OSA+bnVsDQpyZWcgZGVsZXRlICJIS
       /* 새 차수에 자동으로 생긴 빈 줄은 정리 */
       b.entries = (b.entries || []).filter(x => x.desc || x.amount || x.date || x.item || (x.files && x.files.length));
       const e = Object.assign(newEntry(), { form: f.form, item: f.item, date: f.date, amount: parseAmount(f.amount), desc: f.desc, user: f.user, writer: f.writer,
-        evSales: $('#qEvSales', el).checked, evTrade: $('#qEvTrade', el).checked, evPhoto: $('#qEvPhoto', el).checked, evEtc: $('#qEvEtc', el).value.trim() });
+        evSales: $('#qEvSales', el).checked, evTrade: $('#qEvTrade', el).checked, evPhoto: $('#qEvPhoto', el).checked, evEtc: $('#qEvEtc', el).value.trim(), vat: $('#qVat', el).checked });
       b.entries.push(e);
       toast('저장 중…');
       const notes = await attachFiles(b, e, files.map(x => x.file), files.map(x => x.kind));
@@ -4415,6 +4519,12 @@ service cloud.firestore {
         && request.resource.data.at is number && request.resource.data.members is list && request.resource.data.members.size() <= 20
         && ((request.resource.data.all == true && request.resource.data.chat == 'all' && request.resource.data.members.size() == 0)
           || (request.resource.data.all == false && request.auth.uid in request.resource.data.members));
+    }
+    // 변경 기록: 구성원이 자기 이름으로만 남기고, 관리자·교수만 읽음. 고칠 수 없고 지우는 것은 관리자만
+    match /logs/{id} {
+      allow read: if isAdmin();
+      allow create: if isMember() && mine() && request.resource.data.at is number;
+      allow delete: if isRoot();
     }
     // 메신저 방 이름: 지정 대화는 참여자, 전체 대화방(all)은 관리자·교수가 바꿈. 참여자 목록은 바꿀 수 없음
     match /chatRooms/{id} {
